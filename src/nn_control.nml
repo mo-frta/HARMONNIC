@@ -1,0 +1,11 @@
+&nn_control
+   nn_training      = .true.,
+   restart_training = .false.,
+   rand_data        = .true.,
+   adam_optimiser   = .false.,
+   number_epochs    = 10,
+   number_samples   = 10,
+   lr               = 0.1,
+   momentum_param   = 0.4,
+   save_frequency   = 1,
+/
