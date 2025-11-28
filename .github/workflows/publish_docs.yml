@@ -1,0 +1,55 @@
+name: Build and Deploy Docs
+
+on:
+  push:
+    branches:
+    - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Allow only one concurrent deployment
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+    - name: Check out source
+      uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.x'
+    - name: Install Sphinx packages
+      run: |
+         pip install sphinx sphinx-design pydata-sphinx-theme \
+                     myst-parser linkify-it-py
+         
+    - name: build docs
+      run: |
+        sphinx-build -b html --color "docs/" "docs/build/html/"
+
+    # Update the permissions and upload and deploy page     
+    - name: Update permissions
+      run: |
+        chmod -c -R +rX "docs/build/html/"
+    - name: Upload artifact
+      id: upload
+      uses: actions/upload-pages-artifact@v3
+      with:
+        name: github-pages
+        path: docs/build/html/
+        retention-days: 1
+    - name: Setup Pages
+      id: configure
+      uses: actions/configure-pages@v4             
+    - name: Deploy
+      id: deployment
+      uses: actions/deploy-pages@v4

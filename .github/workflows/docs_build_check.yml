@@ -1,0 +1,26 @@
+name: Build and check the Docs
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Check out source
+      uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.x'
+    - name: Install Sphinx packages
+      run: |
+         pip install sphinx sphinx-design pydata-sphinx-theme \
+                     myst-parser linkify-it-py
+         
+    - name: build docs
+      run: |
+        sphinx-build -b html --color "docs/" "docs/build/html/"
