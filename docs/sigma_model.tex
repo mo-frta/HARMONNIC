@@ -1,0 +1,1284 @@
+\documentclass[12pt]{article}
+
+\usepackage[ruled]{algorithm2e}
+\usepackage{amsmath,amssymb,amsthm,graphicx}
+\usepackage{textcomp}
+
+\usepackage[abs]{overpic}
+
+\usepackage{enumerate}
+
+\usepackage{wasysym}
+
+\usepackage[round]{natbib}
+\bibliographystyle{plainnat}
+
+\renewcommand{\baselinestretch}{1.3}
+
+\newcommand{\vect}[1]{{\mbox{\boldmath $#1$}}}
+\newcommand{\see}[1]{(\ref{#1})}
+\newcommand{\dby}[2]{\displaystyle\frac{\partial #1}{\partial #2}}
+\newcommand{\half}{{\textstyle\frac{1}{2}}}
+\newcommand{\real}{\mathbb{R}}
+\newcommand{\rmd}{{\rm d}}
+\newcommand{\rmspc}{\!\!\!\!}
+\newcommand{\red}{\color{red}}
+\newcommand{\blu}{\color{blue}}
+\newcommand{\grn}{\color{green}}
+
+\newtheorem{lemma}{Lemma}
+\numberwithin{equation}{section}
+
+\SetKwProg{Type}{def type}{\string:}{}
+\SetKwProg{Func}{def Function}{\string:}{}
+\SetKwComment{fortc}{\color{blue}!\,}{}
+
+\textwidth=6.5in
+\oddsidemargin=0pt
+\textheight=9.0in
+\topmargin=-0.25in
+
+\setlength{\unitlength}{1.0in}
+
+
+\title{The Hydrostatic Model Formulation and Pressure/Sigma Coordinates}
+\author{T. Allen}
+
+\begin{document}
+\maketitle
+
+\section{The primitive equations}
+  The hydrostatic primitive equations are, in Cartesian coordinates
+for the moment,
+\begin{eqnarray}\label{hs_eqn}
+  \frac{{\rm D}u}{{\rm D}t} - fv\sin\phi &=& -\frac{1}{\rho}\dby{p}{x}
+                            + S_u, \nonumber\\
+  \frac{{\rm D}v}{{\rm D}t} + fu\sin\phi &=& -\frac{1}{\rho}\dby{p}{y}
+                            + S_v, \nonumber\\
+  \dby{p}{z} &=& -\rho g, \\
+  \frac{-1}{\rho}\frac{{\rm D}\rho}{{\rm D}t} &=& \nabla\cdot\vect{u}
+  = \dby{u}{x} + \dby{v}{y} + \dby{w}{z},    \nonumber\\
+  \frac{{\rm D}T}{{\rm D}t} &=& -\frac{T}{\gamma}\nabla\cdot\vect{u}
+              + S_T, \nonumber \\
+   p  &=& R\rho T.\nonumber
+\end{eqnarray}
+Here $\vect{u}=(u,v,w)$ is the velocity vector in the directions
+$(x,y,z)$ respectively, $p$ is the pressure, $T$ the (absolute) temperature and
+$\rho$ is the density of air. The material derivative is 
+\begin{equation}\label{mat_deriv}
+  \frac{{\rm D}\,\,\,}{{\rm D}t} \equiv \dby{\,\,\,}{t} + \vect{u}\cdot\nabla
+= \dby{\,\,\,}{t} + u\dby{\,\,\,}{x}
+                  + v\dby{\,\,\,}{y}
+                  + w\dby{\,\,\,}{z},
+\end{equation}
+while the constants are: $R$ is the gas constant
+and $\gamma =(1-\kappa)/\kappa$ with $\kappa = R/C_p$ ($C_p$ is the specific 
+heat capacity) and $f$ is the Coriolis parameter.
+The source terms $S_u$, $S_v$ and $S_T$ represent the sources 
+from the \emph{slow} physics/neural net.
+
+Over orography of elevation $z = Z_s(x,y)$ we also have the 
+requirement of no normal flow through the surface
+\begin{equation}\label{norm_flow_bc}
+   w = u\dby{Z_s}{x} + v \dby{Z_s}{y} \hspace{0.15in}{\rm on}
+  \hspace{0.15in} z = Z_s(x,y),
+\end{equation}
+as well as $w \rightarrow 0$ as $z\rightarrow\infty$.
+
+\section{Non-orthogonal curvilinear coordinates}
+   For the sake of completeness we here describe the 
+change to a new coordinate system where $z$ is replaced
+by a variable $\zeta$ so a point $(x,y,z)$ in space
+can be represented by the position vector
+\begin{equation}\label{pos_vect}
+   \vect{r} = x\vect{i} + y\vect{j} + z(t,x,y,\zeta)\vect{k}.
+\end{equation}
+Note at some point we will replace $\zeta = \sigma = p/p_s$
+where $p_s$ is the surface pressure. This however can cloud
+issues with the transformation since $p$ is one of the unknowns in
+\see{hs_eqn}.
+Tangent vectors (covariant basis) can now be defined as
+\begin{equation}\label{tan_vects}
+   \vect{s}_1 = \dby{\vect{r}}{x}
+              = \vect{i} + \dby{z}{x}\vect{k},
+\hspace{0.15in}
+  \vect{s}_2 = \dby{\vect{r}}{y}
+              = \vect{j} + \dby{z}{y}\vect{k},
+\hspace{0.15in}
+  \vect{s}_3 = \dby{\vect{r}}{\zeta}
+             = \dby{z}{\zeta}\vect{k},
+\end{equation}
+along with, since the coordinate is moving,
+\begin{equation}\label{coord_vel}
+  \tilde{w} = \dby{\vect{r}}{t} = \dby{z}{t}\vect{k}
+            = \left(\dby{z}{\zeta}\right)^{-1}\dby{z}{t}\vect{s}_3.
+\end{equation}
+The orthonormal (contravariant) basis $\vect{s}^i$ ($i=1,2,3$) is then
+($\vect{s}_i\cdot\vect{s}^j = \delta_i^j$)
+\begin{equation}\label{dual}
+\vect{s}^1 = \vect{i},\hspace{0.14in}
+\vect{s}^2 = \vect{j},\hspace{0.14in}
+\vect{s}^3 = \left(\dby{z}{\zeta}\right)^{-1}\left[
+            \vect{k} - \vect{i}\dby{z}{x} - \vect{j}\dby{z}{y}
+             \right].
+\end{equation}
+With these it's easy to show that (the velocity $\omega$ is relative
+to the position of the coordinate line which is moving so this needs
+to be added in to get the velocity in the original frame of reference)
+\begin{equation}
+ \vect{u} = u\vect{i} + v\vect{j} + w\vect{k}
+          = u\vect{s}_1 + v\vect{s}_2 
+            + (\omega + \tilde{w})\vect{s}_3,
+\end{equation}
+with 
+\begin{equation}\label{omega}
+   \omega = \left(\dby{z}{\zeta}\right)^{-1}\left[
+   w - \dby{z}{t} - u\dby{z}{x} - v\dby{z}{y}
+   \right].
+\end{equation}
+We also have
+\begin{equation}\label{transf_mat_deriv}
+   \frac{{\rm D}\,\,\,}{{\rm D}t}
+   \equiv \dby{\,\,\,}{t} + u\dby{\,\,\,}{x}
+     + v\dby{\,\,\,}{y} + \omega\dby{\,\,\,}{\zeta}, \hspace{0.15in}
+   \omega = \frac{{\rm D}\zeta}{{\rm D}t},
+\end{equation}
+and
+\begin{equation}\label{nabla}
+\nabla \equiv 
+\vect{s}^1\dby{\,\,\,}{x} + \vect{s}^2\dby{\,\,\,}{y} +
+\vect{s}^3\dby{\,\,\,}{\zeta}.
+\end{equation}
+
+A consequence of the formulae \see{tan_vects} is that all the derivatives of the
+base vectors with respect to $x$, $y$, and $\zeta$ have components multiplying 
+$\vect{k}$ (i.e. $\vect{s}_3$). This allows us to calculate
+\begin{eqnarray}\label{divu1}
+\nabla\cdot\vect{u}
+ &=& \dby{u}{x} + \dby{v}{y} + \dby{\,\,\,}{\zeta} (\omega + \tilde{w})
+\\
+ &&   + \vect{s}^3\cdot\left(
+    u\dby{\vect{s}_1}{\zeta} +
+    v\dby{\vect{s}_2}{\zeta} +
+    (\omega + \tilde{w})\dby{\vect{s}_3}{\zeta}
+    \right), \nonumber
+\end{eqnarray}
+since all the dot products with $\vect{s}^1$ and $\vect{s}^2$
+involving the derivatives of the tangent vectors will be zero.
+From \see{tan_vects} we then have
+\begin{equation}
+ \dby{\vect{s}_1}{\zeta} = 
+    \vect{s}_3\left(\dby{z}{\zeta}\right)^{-1}\dby{^2 z\,\,\,}{x\partial\zeta},
+\hspace{0.15in}
+ \dby{\vect{s}_2}{\zeta} = 
+    \vect{s}_3\left(\dby{z}{\zeta}\right)^{-1}\dby{^2 z\,\,\,}{y\partial\zeta},
+\hspace{0.15in}
+ \dby{\vect{s}_3}{\zeta} = 
+    \vect{s}_3\left(\dby{z}{\zeta}\right)^{-1}\dby{^2 z\,\,\,}{\partial\zeta^2}.
+\end{equation}
+Using the relation
+\begin{equation}
+ \dby{z}{\zeta}\dby{\tilde{w}}{\zeta} +
+ \tilde{w}\dby{^2z}{\zeta^2}
+ = \dby{\,\,\,}{\zeta}\left( \tilde{w}\dby{z}{\zeta}\right)
+ = \dby{^2 z\,\,\,}{t\partial\zeta},
+\end{equation}
+simplifies the above expression to
+\begin{equation}\label{divu2}
+   \nabla\cdot\vect{u} = \dby{u}{x} + \dby{v}{y} + \dby{\omega}{\zeta}
+   + \left(\dby{z}{\zeta}\right)^{-1}
+     \frac{{\rm D}\,\,\,}{{\rm D} t}\left(\dby{z}{\zeta}\right).
+\end{equation}
+
+\subsection{Pressure coordinates}
+ If we now set $\zeta=p$ and note that we can write the hydrostatic
+relation as
+\begin{equation}\label{geopot}
+    \frac{1}{g}\dby{p}{z} = -\rho \hspace{0.15in}\implies
+    \hspace{0.15in} \dby{\Phi}{p} = -\frac{1}{\rho} = -\frac{RT}{p},
+\end{equation}
+wherein $\Phi=gz$ is the geopotential height and we have used the equation
+of state to eliminate density.
+Then from the definition of grad in \see{nabla}
+\begin{equation}\label{pressuregrad_p}
+  \nabla p = \nabla\zeta = \vect{s}^3
+           = -\rho\left( \vect{k} - \vect{i}\dby{\Phi}{x}
+                                  -\vect{j}\dby{\Phi}{y}\right).
+\end{equation}
+This means that the horizontal pressure gradient appearing in the 
+momentum equations \see{hs_eqn} are
+\begin{equation}
+   \frac{1}{\rho}\dby{p}{x} = \dby{\Phi}{x},\hspace{0.15in}
+   \frac{1}{\rho}\dby{p}{y} = \dby{\Phi}{y},
+\end{equation}
+which simplifies the equations by removing the density factor.
+Also, from \see{divu2} we have
+\begin{equation}
+\left(\dby{z}{\zeta}\right)^{-1}
+     \frac{{\rm D}\,\,\,}{{\rm D} t}\left(\dby{z}{\zeta}\right)
+ = \rho\frac{{\rm D}\,\,\,}{{\rm D} t}\left(\frac{1}{\rho}\right)
+ = - \frac{1}{\rho}\frac{{\rm D}\rho}{{\rm D} t},
+\end{equation}
+which reduces the continuity equation to
+\begin{equation}\label{mass_con_p}
+   \dby{u}{x} + \dby{v}{y} + \dby{\omega}{p} = 0.
+\end{equation}
+
+Although this makes the equation appear nicer in the since things look
+like an incompressible constant density system there are complications
+in the treatment of the boundary conditions since the lower 
+boundary is a time moving surface.
+
+\subsection{Sigma coordinates}
+  The advantage of sigma coordinates over simple pressure ones
+is that the surface is now fixed at $\sigma=1$ rather than
+varying; i.e. it's similar to terrain following when $z$
+is replaced by $\eta$.
+In this case hydrostatic balance becomes
+\begin{equation}\label{sigma_hs}
+   \dby{\Phi}{\sigma} = -\frac{p_s}{\rho} = -\frac{RT}{\sigma}.
+\end{equation}
+For the pressure gradient terms we have, for the $x$ component
+\begin{equation}\label{p_grad_sig1}
+\left.\frac{1}{\rho}\nabla p\right|_x = 
+\left. \frac{1}{\rho}\nabla (p_s\sigma)\right|_x
+= \frac{\sigma}{\rho}\dby{p_s}{x} - \frac{p_s}{\rho}\dby{\sigma}{z}\dby{z}{x} 
+= \frac{\sigma}{\rho}\dby{p_s}{x} + \dby{\Phi}{x}
+= \frac{RT}{p_s}\dby{p_s}{x} + \dby{\Phi}{x},
+\end{equation}
+on using \see{sigma_hs}. An identical expression, with $x\rightarrow y$,
+holds for the $y$ component.
+
+From \see{divu2} we have, as with pressure coordinates,
+\begin{equation}\label{divu3}
+   \nabla\cdot\vect{u} = \dby{u}{x} + \dby{v}{y} + \dby{\omega}{\sigma}
+   + \frac{\rho}{p_s}
+     \frac{{\rm D}\,\,\,}{{\rm D} t}\left(\frac{p_s}{\rho}\right),
+\end{equation}
+and hence, from the continuity equation
+\begin{equation}\label{divu3b}
+   \dby{u}{x} + \dby{v}{y} + \dby{\omega}{\sigma}
+   + \frac{1}{p_s} \frac{{\rm D}p_s}{{\rm D} t} = 0.
+\end{equation}
+Defining $\nabla_H\cdot\vect{u} = u_x + v_y$ allows us to rewrite
+this equation in the form
+\begin{equation}\label{cont_sig}
+   \dby{p_s}{t} + p_s\dby{\omega}{\sigma} + \nabla_H\cdot(\vect{u}p_s) = 0.
+\end{equation}
+Integrating this equation with respect to $\sigma$ and using the
+boundary conditions $\omega=0$ on $\sigma=0,1$ gives
+\begin{equation}\label{w-bcs}
+  \omega p_s = -\int_0^\sigma \nabla_H\cdot(p_s\vect{u})\rmd\sigma
+  -\sigma\dby{p_s}{t}\hspace{0.15in}\implies\hspace{0.15in}
+  \dby{p_s}{t} = -\int_0^1 \nabla_H\cdot(p_s\vect{u})\rmd\sigma,
+\end{equation}
+which is an equation for the surface pressure tendency.
+
+\section{The transformed primitive equations}
+Since we want to simplify the sources to the
+internal energy equation we start by observing
+that (see Appendix) that
+\begin{equation}\label{nrg1}
+  \frac{{\rm D}T}{{\rm D}t} = \frac{\kappa T}{p}
+\frac{{\rm D}p}{{\rm D}t}.
+\end{equation}
+In pressure coordinates the forcing is then
+simply $\kappa T\omega/p$. In the case of $\sigma$-coordinates
+we observe that
+\begin{equation}\label{mat_p}
+  \frac{{\rm D}p}{{\rm D} t} =
+\frac{{\rm D}\,\,\,}{{\rm D} t}\left( \sigma p_s\right)
+ = p_s\omega + \sigma\frac{{\rm D}p_s}{{\rm D}t},
+\end{equation}
+so that \see{nrg1} becomes
+\begin{equation}\label{nrg2}
+  \frac{{\rm D}T}{{\rm D}t} = \frac{\kappa T}{p}\left(
+  \omega p_s 
+   + \sigma\frac{{\rm D}p_s}{{\rm D}t}\right)
+ = \kappa T\left( \frac{\omega}{\sigma} +
+    \frac{{\rm D}\,\,\,}{{\rm D}t}\left( \log p_s \right)\right)
+\end{equation}
+
+Putting all this together allows us to write \see{hs_eqn}
+as
+\begin{eqnarray}\label{hs_eq_sig}
+  \frac{{\rm D}u}{{\rm D}t} - fv\sin\phi &=& -\dby{\Phi}{x} 
+                          - RT\dby{L}{x} + S_u,
+\nonumber\\
+\frac{{\rm D}v}{{\rm D}t} + fu\sin\phi &=& -\dby{\Phi}{y} 
+                          - RT\dby{L}{y} +S_v,
+\nonumber\\
+\dby{\Phi}{\sigma} &=& -\frac{RT}{\sigma},\\
+  \frac{{\rm D}T}{{\rm D}t} &=& \kappa\left( \frac{\omega}{\sigma}
+            + \frac{{\rm D}L}{{\rm D}t}\right) + S_T , \nonumber\\
+   \frac{{\rm D}L}{{\rm D}t} + \dby{\omega}{\sigma} 
+   &=& - \nabla_H\cdot\vect{u},
+\nonumber\\
+\dby{L}{t} &=& - \int_0^1 \left( \vect{u}\cdot\nabla_HL 
+               + \nabla_H\cdot\vect{u}\right)\rmd\sigma,
+\nonumber
+\end{eqnarray}
+where $L = \log(p_s)$.
+
+\subsection{Spherical coordinates}
+   With $a$ being the Earth's radius and using the usual $\lambda$,$\phi$
+lat-long coordinates the equations \see{hs_eq_sig} can be recast as
+\begin{eqnarray}\label{hs_eq_sph}
+  \frac{{\rm D}u}{{\rm D}t} - \Omega v\sin\phi &=&
+     -\frac{1}{a\cos\phi}\left(\dby{\Phi}{\lambda}
+      `+ RT\dby{L}{\lambda}\right) + S_u,
+\nonumber\\
+\frac{{\rm D}v}{{\rm D}t} + \Omega u\sin\phi &=& 
+    -\frac{1}{a}\left(\dby{\Phi}{\phi} 
+       + RT\dby{L}{\phi}\right) + S_v,
+\nonumber\\
+\dby{\Phi}{\sigma} &=& -\frac{RT}{\sigma},\\
+  \frac{{\rm D}T}{{\rm D}t} &=& 
+  \kappa T\left( \frac{\omega}{\sigma} + \frac{{\rm D}L}{{\rm D}t}
+  \right) + S_T, \nonumber\\
+\frac{{\rm D}L}{{\rm D}t} + \dby{\omega}{\sigma} &=& -\nabla_H\cdot\vect{u},
+\nonumber\\
+\int_0^1 \left(
+   \frac{{\rm D}L}{{\rm D}t} + \nabla_H\cdot\vect{u}
+   \right) \rmd\sigma & =&0,\nonumber
+\end{eqnarray}
+where
+\begin{equation}\label{sph_mat_sig}
+\frac{{\rm D}\,\,\,}{{\rm D}t} \equiv \dby{\,\,\,}{t}
+    + \frac{u}{a\cos\phi}\dby{\,\,\,}{\lambda}
+    + \frac{v}{a}\dby{\,\,\,}{\phi}  + \omega\dby{\,\,\,}{\sigma},
+\end{equation}
+\begin{equation}
+  \nabla_H \equiv \frac{\hat{\vect{\lambda}}}{a\cos\phi}\dby{\,\,\,}{\lambda}
+                + \frac{\hat{\vect{\phi}}}{a}\dby{\,\,\,}{\phi},
+\end{equation}
+and
+\begin{equation}
+    \Omega = f + \frac{u}{a\cos\phi}.
+\end{equation}
+
+\subsection{The stretched grid}
+   We will want to use a (computational) stretched grid in the vertical 
+($\sigma$). 
+For the vertical we can define a uniform coordinate $\eta\in[0,1]$
+such that 
+\begin{equation}\label{streched_sigma}
+    \sigma = 1 - H(\eta),
+\end{equation}
+where $H(\eta)\in[0,1]$ for $\eta\in[0,1]$ and $H'(\eta)\geq 0$
+(remember that $\sigma$ goes from 1 at the surface to 0 at the lid).
+As an example we could use, for some $s>1$,
+\begin{equation}
+    H(\eta) = \frac{e^{s\eta}-1}{e^s - 1}(1-\sigma_T).
+\end{equation}
+The main point is that $\eta$ will be uniform while $\sigma$ is stretched
+which can be used to simplify a search algorithm for the vertical
+departure point in a semi-Lagrangian scheme - it also turns
+the sigma grid upside down to make the coordinate system
+more like what we are used to; i.e. $\eta$ increases
+from the surface to the lid. The parameter $\sigma_T$ is the value
+of $\sigma$ at the computational lid since we do not want to 
+calculate all the way to $\sigma =0$ due to the singularity at this
+point.
+
+With this coordinate change
+we have
+\begin{equation}\label{eta_coord}
+   \dby{\,\,\,}{\sigma} = \frac{-1}{H'(\eta)}\dby{\,\,\,}{\eta},
+\end{equation}
+and
+\begin{equation}
+   \dot{\eta} = -\frac{\omega}{H'}.
+\end{equation}
+Note the minus signs in this coordinate change has righted the vertical
+coordinate (it's now increasing with height) and rendered the sign of $\dot{\eta}$
+to be the same as that for the original $w$ ($\omega$ was the opposite sign
+to $w$).
+
+Defining
+\begin{equation}\label{metrics}
+  h_1 = a\cos\phi, \hspace{0.1in}
+  h_2 = a, \hspace{0.1in}
+  h_3 = H'(\eta),
+\end{equation}, gives
+\begin{equation}\label{fin_mat_deriv}
+\frac{{\rm D}\,\,\,}{{\rm D}t} \equiv \dby{\,\,\,}{t} +
+    \frac{u}{h_1}\dby{\,\,\,}{\lambda} +
+    \frac{v}{h_2}\dby{\,\,\,}{\xi} +
+    \dot{\eta}\dby{\,\,\,}{\eta},
+\end{equation}
+\begin{equation}
+   \nabla_H \equiv \frac{\hat{\vect{\lambda}}}{h_1}\dby{\,\,\,}{\lambda}
+                 + \frac{\hat{\vect{\phi}}}{h_2}\dby{\,\,\,}{\phi}.
+\end{equation}
+
+With these changes the primitive equations \see{hs_eq_sph} become
+\begin{eqnarray}\label{hs_eq_fin}
+  \frac{{\rm D}u}{{\rm D}t} - \Omega v\sin\phi &=&
+     -\frac{1}{h_1}\left(\dby{\Phi}{\lambda} + 
+      RT\dby{L}{\lambda}\right) + S_u,
+\nonumber\\
+\frac{{\rm D}v}{{\rm D}t} + \Omega u\sin\phi &=& 
+    -\frac{1}{h_2}\left(\dby{\Phi}{\xi} 
+      + RT\dby{L}{\phi}\right) +S_v,
+\nonumber\\
+\dby{\Phi}{\eta} &=& mRT,\\
+  \frac{{\rm D}T}{{\rm D}t} &=& -\kappa T\left( m\dot{\eta} 
+  -\frac{{\rm D}L}{{\rm D}t}
+  \right) + S_T, \nonumber\\
+\frac{{\rm D}L}{{\rm D}t} + \frac{1}{h_3}\dby{\,\,\,}{\eta}
+   \left( h_3\dot{\eta}\right)
+   &=& -\nabla_H\cdot\vect{u},
+\nonumber\\
+\int_0^1 \left(
+\frac{{\rm D}L}{{\rm D}t} + \nabla_H\cdot\vect{u}
+         \right) h_3\rmd\eta &=& 0,
+\end{eqnarray}
+wherein
+\begin{equation}
+     m = \frac{H'}{1-H},
+\end{equation}
+is a height dependent parameter.
+
+If we eliminate the geopotential $\Phi$ using
+\begin{equation}\label{P_def}
+   P = \Phi + RT^*L,
+\end{equation}
+where $T^*$ is a reference profile that depends only upon the 
+vertical coordinate  $\eta$ then we can replace \see{hs_eq_fin}
+with
+\begin{eqnarray}\label{hs_eq_final}
+  \frac{{\rm D}u}{{\rm D}t} + \frac{1}{h_1}\dby{P}{\lambda}
+  & = & \Omega v\sin\phi
+      -\frac{R(T-T^*)}{h_1}\dby{L}{\lambda} + S_u,
+\nonumber\\
+\frac{{\rm D}v}{{\rm D}t} -\frac{1}{h_2}\dby{P}{\phi}
+    &=&- \Omega u\sin\phi
+      - \frac{R(T-T^*)}{h_2}\dby{L}{\phi} +S_v,
+\nonumber\\
+\dby{P}{\eta} - RT^{*'}L  &=& mRT,\\
+  \frac{{\rm D}T}{{\rm D}t} &=& -\kappa T\left( m\dot{\eta} 
+  -\frac{{\rm D}L}{{\rm D}t}
+  \right) + S_T, \nonumber\\
+\frac{{\rm D}L}{{\rm D}t} + \frac{1}{h_3}\dby{\,\,\,}{\eta}
+   \left( h_3\dot{\eta}\right)
+   &=& -\nabla_H\cdot\vect{u},
+\nonumber\\
+\int_0^1 \left(
+\frac{{\rm D}L}{{\rm D}t} + \nabla_H\cdot\vect{u}
+         \right) h_3\rmd\eta &=& 0,
+\end{eqnarray}
+where $T^{*'}= \rmd T^*/\rmd\eta$.
+
+\subsection{The target discretisation in time/elliptic problem}
+This section is essentially a modified version of the method
+described in Robert et al (1972).
+
+Let $\delta t$ denote the time step and $\alpha\in[1/2,1]$
+the off-centring parameter for the scheme then, using $(\,\cdot\,)^n$
+to denote evaluation at $t=n\delta t$ and $(\,\cdot\,)^{n*}$
+as an approximation for $(\,\cdot\,)^{n+1}$ then we
+use the approximated equations for the horizontal
+\begin{equation}\label{u_disc}
+   \vect{u}^{n+1} + \alpha\delta t 
+   \nabla_HP^{n+1}
+   = \vect{R}_u|^n_d + \vect{R}_u^{n*} = \vect{\cal R}_u,
+\end{equation}
+where $\vect{R}_u|^n_d$ are the sources evaluated at the departure
+point (and rotated) while 
+\begin{equation}\label{u_lagged}
+\vect{R}_u^{n*} = -\alpha R\delta t(T^{n*}-T^*)\nabla_HL^{n*}
+  + \alpha\delta t\vect{u_c}^{n*},
+\end{equation}
+is the lagged part of the pressure gradient term with
+the Coriolis terms
+\begin{equation}
+\vect{u}_c^{n*} = \left( v\hat{\vect{\lambda}} 
+                       - u\hat{\vect{\phi}}\right)
+                  \Omega\sin\phi
+\end{equation}
+ Similarly the
+hydrostatic relation is
+\begin{equation}\label{hs_disc}
+   \dby{\,\,\,}{\eta}\left(P^{n+1}\right)
+   = mRT^{n+1} + RT^{*'}L^{n+1}.
+\end{equation}
+The equation for $L=\log(p_s)$ is simply
+\begin{equation}\label{L_disc}
+  L^{n+1} + \alpha\delta t\left(\nabla_H\cdot\vect{u}^{n+1}
+  +\frac{1}{h_3}\dby{\,\,\,}{\eta}\left( h_3\dot{\eta}^{n+1}\right)
+\right)
+  = R_L|^n_d,
+\end{equation}
+where
+\begin{equation}
+  R_L^n = L^n - (1-\alpha)\delta t\left(
+\nabla_H\cdot\vect{u}^{n}
+  +\frac{1}{h_3}\dby{\,\,\,}{\eta}\left( h_3\dot{\eta}^{n}
+  \right)\right).
+\end{equation}
+The boundary conditions on the top and bottom require that
+\begin{equation}\label{L_bcs}
+  \int_0^1 h_3L^{n+1} = (1-\sigma_T)L^{n+1}
+  = \int_0^1\left( R_L|^n_d - \alpha\delta t\nabla_H\cdot\vect{u}^{n+1}
+  \right)h_3\rmd\eta,
+\end{equation}
+which will not be explicitly used since it will
+be implied by the vertical solve of the elliptic
+boundary value problem.
+
+For the temperature equation we follow the standard trick of
+adding in a correction term for the vertical transport of $T$
+and so use the discretisation
+\begin{equation}\label{T_disc}
+  T^{n+1} + \alpha\delta tT^{*'}\dot{\eta}^{n+1}
+  + \kappa\alpha\delta t T^*\left(
+  m\dot{\eta}^{n+1} + \nabla_H\cdot\vect{u}^{n+1}
+  + \frac{1}{h_3}\dby{\,\,\,}{\eta}\left( h_3\dot{\eta}^{n+1}\right)
+  \right) = R_T|_d^n + R_T^{n*},
+\end{equation}
+where
+\begin{equation}
+R_T^n =
+ T^n - \kappa(1-\alpha)\delta tT^n\left(
+ m\dot{\eta}^n + \nabla_H\cdot\vect{u}^n 
+  + \frac{1}{h_3}\dby{\,\,\,}{\eta}\left( h_3\dot{\eta}^n\right)
+ \right) + \delta t S_T
+\end{equation}
+and
+\begin{equation}
+  R_T^{n*} = -\kappa\alpha\delta t(T^{n*}-T^*)\left(
+  m\dot{\eta}^{n*} + \nabla_H\cdot\vect{u}^{n*} 
+  + \frac{1}{h_3}\dby{\,\,\,}{\eta}\left( h_3\dot{\eta}^{n*}\right)
+\right) + \alpha\delta t T^{*'}\dot{\eta}^{n*}.
+\end{equation}
+It is convenient to define (also see Appendix \ref{theta_def})
+\begin{equation}\label{stab_coef}
+   \Gamma^* = \alpha\delta t\left( \frac{\rmd T^*}{\rmd\eta\,\,}
+                                 + \kappa mT^*\right),
+\end{equation}
+so that we can rewrite \see{T_disc} as
+\begin{equation}\label{T_disc2}
+  T^{n+1} + \Gamma^*\dot{\eta}^{n+1}
+  + \kappa\alpha\delta t T^*\left(
+  \nabla_H\cdot\vect{u}^{n+1}
+  + \frac{1}{h_3}\dby{\,\,\,}{\eta}\left( h_3\dot{\eta}^{n+1}\right)
+  \right) = R_T|_d^n + R_T^{n*},
+\end{equation}
+so that
+\begin{equation}\label{T_disc3}
+  T^{n+1} + \Gamma^*\dot{\eta}^{n+1}
+  - \kappa T^*L^{n+1}
+  = R_T|_d^n + R_T^{n*} - \kappa T^* R_L|^n_d = R_\theta
+\end{equation}
+Now, from \see{hs_disc}, we have
+\begin{equation}\label{P_T_rel}
+ T^{n+1} =  \frac{1}{mR}\dby{\,\,\,}{\eta}\left( P^{n+1}\right)
+         - \frac{T^{*'}L^{n+1}}{m},
+\end{equation}
+and hence
+\begin{equation}\label{dPdZ_eq}
+   \frac{1}{mR}\dby{\,\,\,}{\eta}\left(P^{n+1}\right)
+   + \frac{\Gamma^*}{h_3}\left(h_3\dot{\eta}^{n+1}
+   - \frac{h_3L^{n+1}}{\alpha m\delta t}
+   \right) = R_\theta.
+\end{equation}
+We also note that, in this equation,
+\begin{equation}
+\frac{h_3L^{n+1}}{\alpha m\delta t}
+= \frac{1-H}{\alpha\delta t}L,
+\end{equation}
+by the definition of $m$ and $h_3$. This is a term linearly varying
+in $\sigma$.
+
+To simplify the problem further we redefine the vertical velocity
+using (the model actually uses $h_3\dot{\eta}$ as it's definition
+of $\dot{\eta}$ since we only actually need the correct version
+in the calculation of the departure points)
+\begin{equation}\label{new_vert_vel}
+   h_3\dot{\eta}^{n+1} = W^{n+1} + \tilde{w}^{n+1},
+\end{equation}
+so that
+\begin{equation}
+   \frac{1}{h_3}\dby{\,\,\,}{\eta}\left(h_3\dot{\eta}\right)
+   = \frac{1}{h_3}\dby{\,\,\,}{\eta}\left(W^{n+1}\right)
+   + \frac{1}{h_3}\dby{\,\,\,}{\eta}\left(\tilde{w}^{n+1}\right).
+\end{equation}
+Now if we choose 
+(remembering that $h_3=H'(\eta)$ with $H(0)=1$ and $H(1)=1-\sigma_T$)
+\begin{equation}\label{w_corr}
+    \tilde{w}^{n+1} = \frac{1-H}{\alpha\delta t}L^{n+1},
+\end{equation}
+then \see{L_disc} simplifies to
+\begin{equation}\label{L_disc2}
+    \nabla_H\cdot\vect{u}^{n+1} 
+   + \frac{1}{h_3}\dby{\,\,\,}{\eta}\left(W^{n+1}\right)
+    = \frac{1}{\alpha\delta t}R_L|^n_d.
+\end{equation}
+Furthermore equation \see{dPdZ_eq} can now be written as
+\begin{equation}\label{dPdZ_eq2}
+   \frac{h_3}{mR\Gamma^*}\dby{\,\,\,}{\eta}\left(P^{n+1}\right)
+   + W^{n+1}
+    = \frac{h_3R_\theta}{\Gamma^*}.
+\end{equation}
+Writing
+\begin{equation}
+   K(\eta) = \frac{1-H}{R\Gamma^*},
+\end{equation}
+now gives
+\begin{equation}\label{dPdZ_eq2b}
+   K\dby{\,\,\,}{\eta}\left(P^{n+1}\right)
+   + W^{n+1} = \frac{h_3R_\theta}{\Gamma^*},
+\end{equation}
+which is the relation relating the vertical (pressure)
+gradient with the (modified) vertical velocity.
+
+From this equation we have
+\begin{equation}\label{w_deriv}
+\dby{\,\,\,}{\eta}\left(W^{n+1}\right) =
+\dby{\,\,\,}{\eta}\left(\frac{h_3R_\theta}{\Gamma^*}\right)
+ - \dby{\,\,\,}{\eta}\left( K\dby{\,\,\,}{\eta}\left(P^{n+1}\right)
+   \right),
+\end{equation}
+while from \see{u_disc} we have
+\begin{equation}
+   \nabla_H\cdot\vect{u}^{n+1} = \nabla\cdot\vect{\cal R }_u
+   - \alpha\delta t \nabla_H^2P^{n+1},
+\end{equation}
+which yields, in \see{L_disc2},
+\begin{equation}\label{Poisson_eq}
+ \frac{1}{h_3}\dby{\,\,\,}{\eta}\left(K\dby{\,\,\,}{\eta}
+\left(P^{n+1}\right)\right)
+ + \alpha \delta t\nabla_H^2 P^{n+1} =
+ {\cal R}_P,
+\end{equation}
+where
+\begin{equation}
+ {\cal R}_P
+ =
+ \nabla_H\cdot\vect{\cal R}_u
+ + \frac{1}{h_3}\dby{\,\,\,}{\eta}\left(\frac{h_3R_\theta}{\Gamma^*}\right)
+ - \frac{1}{\alpha\delta t}R_L|^n_d.
+\end{equation}
+This is the required elliptic equation for the modified geopotential
+$P$ which we recall also contains a coupling term to the surface
+pressure.
+
+\subsection{The boundary conditions}
+
+On the surface $\eta =0$ we have
+\begin{equation}\label{W_surf}
+ W^{n+1}_s = -\tilde{w}^{n+1}_s = -\frac{L^{n+1}}{\alpha\delta t},
+\end{equation}
+and by the definition of $P$ we also have
+\begin{equation}\label{P_surf}
+   P_s^{n+1} = \Phi_s + RT^*_s L^{n+1}
+   = \Phi_s - \mu W_s^{n+1}, \hspace{0.2in}
+ \mu = \alpha \delta t RT^*_s.
+\end{equation}
+This can be rewritten as
+\begin{equation}
+   W_s^{n+1} = \mu^{-1}[ \Phi_s - P_s^{n+1} ],
+\end{equation}
+and hence, from \see{dPdZ_eq2b}, 
+\begin{equation}
+  K\dby{\,\,\,}{\eta}\left(P^{n+1}\right) - \mu^{-1}P^{n+1} 
+= \frac{h_3R_\theta}{\Gamma^*} - \mu^{-1}\Phi_s.
+\hspace{0.15in}{\rm on}\hspace{0.15in}
+\eta = 0.
+\end{equation}
+
+Similarly on the lid $\eta = 1$ we have
+\begin{equation}
+   W^{n+1}_L = -\tilde{w}^{n+1}_L = -\frac{\sigma_T}{\alpha\delta t}L^{n+1}
+             = \sigma_TW_s^{n+1},
+\end{equation}
+and hence
+\begin{equation}\label{lid_bc1}
+  K\dby{\,\,\,}{\eta}\left(P^{n+1}\right) + \sigma_TW_s^{n+1} =
+\frac{h_3R_\theta}{\Gamma^*}
+\hspace{0.15in}{\rm on}\hspace{0.15in}
+\eta = 1,
+\end{equation}
+which can also be written as
+\begin{equation}\label{lid_bc}
+  K\dby{\,\,\,}{\eta}\left(P^{n+1}\right) - \sigma_T\mu^{-1}P_s^{n+1} 
+= \frac{h_3R_\theta}{\Gamma^*} - \sigma_T\mu^{-1}\Phi_s
+\hspace{0.15in}{\rm on}\hspace{0.15in}
+\eta = 1.
+\end{equation}
+
+
+It should be noted that this treatment is different to that
+in Robert et al. (1972) for a few reasons. Firstly $W_L$ is
+chosen to be zero in that paper - basically they assume that
+the surface and lid values of ${\cal R}_P$ are zero which
+we haven't done since these equations will be needed to 
+determine the temperatures on the boundaries. There also
+appears to be an issue with the formulation where they
+define $\sigma$ between $\sigma_s$ and $0$ which seems a
+strange choice since the singularity in the transformation
+occurs at $\sigma=0$ and not $\sigma=1$. This leads to
+the second difference in the derivation where we have a 
+link between the lid and surface pressures through $W_s$.
+Note if we were to take $\sigma_T=0$ the upper boundary
+condition would be simpler but we would need to handle
+the logarithmic singularity in $P$ as $\sigma\rightarrow 0$.
+Note that although the boundary condition linking the
+surface and lid may appear strange it is actually a
+consequence of the non-local constraint on $L$ in
+\see{w-bcs}.
+
+
+\subsection{Vertical grid structure}
+Since we do not want to average the horizontal
+pressure gradient terms in the vertical it seems
+appropriate to store $u,v$ and $P$ on the 
+half levels as usual and the corresponding vertical
+velocity on the whole levels. This means that the
+temperature will also need to be on the whole levels
+in order to avoid a potential oscillatory discretisation
+in the vertical - $\partial P/\partial\eta$ will sit
+naturally on a whole level. The need to have surface
+values for the pressure suggests we adopt the Yin-Yang
+method of storing two extra levels for the geopotential
+on $\eta=0,1$ to allow a strong coupling between the
+surface (lid) in the Poisson solver.
+
+Assuming a uniform grid spacing in the computational
+coordinate $\eta$ (the metric factors account for the
+stretching in $\sigma$ space) so that
+$u,v$ and $P$ will be stored at
+\begin{equation}
+   \eta_{k-1/2} = (k-1/2)\delta\eta \hspace{0.2in}
+{\rm for }\hspace{0.15in} k = 1,2,\ldots N,
+\end{equation}
+while $T$ and $\dot{\eta}$ will be at
+\begin{equation}
+   \eta_{k} = k\delta\eta \hspace{0.2in}
+{\rm for }\hspace{0.15in} k = 0,1,\ldots N.
+\end{equation}
+Since $\eta$ is defined in $[0,1]$ it follows that
+$\delta\eta = 1/N$. It now follows, for $k=1,2,\ldots N$,
+that for $\psi = T, \dot{\eta}$
+\begin{equation}
+  \left. \dby{\psi}{\eta}\right|_{k-1/2}
+  = \frac{ \psi_{k} - \psi_{k-1}}{\delta\eta}.
+\end{equation}
+As already mentioned there will be two extra levels of $P$
+at $k=0$ ($\eta =0$) and $k=N+1$ ($\eta=1$) which are essentially
+half levels.
+For $P$ we then have for the interior layers
+$k=1,2,\ldots, N-1$
+\begin{equation}
+  \left. \dby{P}{\eta}\right|_k =
+  \frac{P_{k+1/2} - P_{k-1/2}}{\delta\eta} = Rm_kT_k.
+\end{equation}
+At the lower boundary we use a first order approximation
+\begin{equation}
+  \frac{P_{1/2} - P_{0}}{\delta\eta} = \frac{Rm_0T_0}{2},
+\end{equation}
+and similarly at the lid
+\begin{equation}
+  \frac{P_{N+1} - P_{N-1/2}}{\delta\eta}= \frac{Rm_NT_N}{2}.
+\end{equation}
+
+\subsection{The back-substitution}
+Once a solution for $P^{n+1}$ has been found we need to 
+update all the fields to their new predicted values.
+Note we'll restate the relevant equations here as a
+summery of the calculations of the previous sections.
+Probably the easiest of these is the momentum equation(s)
+which yields from \see{u_disc}
+\begin{equation}
+   \vect{u}^{n+1} = \vect{\cal R}_u - \alpha\delta t \nabla_HP^{n+1}.
+\end{equation}
+The modified vertical velocity can be obtained from
+\see{dPdZ_eq2b}
+\begin{equation}
+  W^{n+1} = \frac{h_3R_\theta}{\Gamma^*} 
+          - K\dby{\,\,\,}{\eta}\left(P^{n+1}\right),
+\end{equation}
+where a first order difference is used on the half levels next to
+the boundaries as discussed in the previous sections. From this
+we can deduce the (log) of the surface pressure via \see{new_vert_vel}
+and \see{w_corr}
+\begin{equation}
+   L^{n+1} = -\alpha\delta t W^{n+1}_0,
+\end{equation}
+where $W_s^{n+1}=W_0^{n+1}$ is the surface value of $W$ obtained
+above. With $L^{n+1}$ and $W^{n+1}$ known the true computational
+velocity is simply
+\begin{equation}
+   h_3\dot{\eta} = W^{n+1} + \frac{1-H}{\alpha\delta t}L^{n+1}.
+\end{equation}
+For the final step we need to deduce the value of temperature 
+which we can do from \see{P_T_rel}:
+\begin{equation}
+ T^{n+1} = \frac{1}{mR}\left[ \dby{\,\,\,}{\eta}\left(
+            P^{n+1}\right) - RT^{*'}L^{n+1}\right]
+\end{equation}
+
+\subsection{The horizontal discretisation}
+Up till now we've treated the horizontal as if it were
+continuous and haven't needed to discuss the finite
+difference approximations used - we correct that issue here.
+Since we are interested in using the so-called collocated (in
+the horizontal) A-grid we can discuss all approximations
+suppressing the vertical $k$ value (whose approximations we've
+already discussed) and furthermore we will only show the
+subscript index for the direction we are differentiating; i.e.
+$i$ for $\lambda$ and $j$ for $\phi$. The $\lambda$ grid points
+are at 
+\begin{equation}
+   \lambda_i = (i-1)\delta\lambda, \hspace{0.2in}
+   i = 1,2,\ldots,N_\lambda,
+\end{equation}
+while the $\phi$ values are staggered with respect to the pole
+with
+\begin{equation}
+   \phi_j = (j-1/2)\delta\phi, \hspace{0.2in}
+   j = 1,2,\ldots,N_\phi.
+\end{equation}
+Here the grid spacing parameters are
+\begin{equation}
+   \delta\lambda = \frac{2\pi}{N_\lambda},\hspace{0.2in}
+   \delta\phi = \frac{\pi}{N_\phi},\hspace{0.2in}
+\end{equation}
+with $N_\lambda$ and $N_\phi$ being the number of grid points
+in each direction. Note in this notation the South Pole
+is at $j=1/2$ and the North Pole is at $j=N_\phi+1/2$.
+
+Consider firstly the $\lambda$ gradients.
+For the \emph{pressure gradient} term we have
+\begin{equation}\label{P_fd_grad}
+  \left.\dby{P}{\lambda}\right|_i =
+  \frac{P_{i+1} - P_{i-1}}{2\delta\lambda}.
+\end{equation}
+This is exactly what one would expect, however, for the
+product term $TL_\lambda$ we evaluate the gradients
+at a staggered value either side using
+(see Corby et al 1972)
+\begin{equation}
+\left. T\dby{L}{\lambda}\right|_{i+1/2}
+ = \left(\frac{T_{i+1}+T_{i}}{2}\right)
+   \left(\frac{L_{i+1}-L_{i}}{\delta\lambda}\right),
+\end{equation}
+and then simply average the values to obtain the value at $i$.
+Note that $T$ also needs to be averaged in the vertical
+due to being staggered from $P$.
+
+In a similar fashion for the $\phi$ derivatives we use, for $P$,
+(we could use an alternate form that avoids the cross-pole
+temrs but it has other issues)
+\begin{equation}
+\left.\dby{\hat{P}}{\phi}\right|_j =
+  \frac{P_{j+1}-P_{j-1}}{\delta\phi}.
+\end{equation}
+The $TL$ gradient term is treated similarly using a combination
+of this and what was done in $\lambda$; i.e. the temperature
+term is also averaged.
+
+For the divergence terms we have
+\begin{equation}
+\left.   \dby{u}{\lambda}\right|_i
+    = \frac{u_{i+1}-u_{i-1}}{2\delta\lambda},
+\end{equation}
+and
+\begin{equation}
+\left.   \dby{\,\,\,}{\phi}\left(v\cos\phi\right)\right|_j
+    = \frac{ (v_{j+1}+v_j)\cos\phi_{j+1/2}
+           - (v_{j} + v_{j-1})\cos\phi_{j-1/2}}{2\delta\phi}.
+\end{equation}
+This removes the need for values across the pole
+in the derivative calculations - they are still needed in
+the semi-Lagrangian transport though.
+
+Finally we need to discuss the Laplacian terms. From \see{P_fd_grad}
+we see that
+\begin{equation}\label{A-grid_lap}
+   \dby{^2P}{\lambda^2} = \frac{P_{i+2}-2P_i + P_{i-2}}{4\delta\lambda^2}.
+\end{equation}
+This suffers from the well known chequerboard problem
+since it supports a free mode of the form $(-1)^i$ (actually $(-1)^{i+j}$ 
+in 2D).
+This mode can be stabilised by adding in a small amount of the
+C-grid version:
+\begin{equation}\label{C-grid_lap}
+   \dby{^2P}{\lambda^2} = \frac{P_{i+1}-2P_i + P_{i-1}}{\delta\lambda^2},
+\end{equation}
+so that, for some small parameter $\epsilon$
+\begin{equation}
+\dby{^2P}{\lambda^2} =\left( (1-\epsilon)
+\left. \dby{^2P}{\lambda^2}\right|_A
+ + \epsilon\left. \dby{^2P}{\lambda^2}\right|_C
+\right),
+\end{equation}
+where $|_A$ represents the value obtained from \see{A-grid_lap}
+and $|_C$ the corresponding value from \see{C-grid_lap}.
+This has now effect upon the physical mode $\lambda=1$ but
+dampens the extraneous mode $\lambda = -1+2\epsilon$
+(as $\epsilon\rightarrow 0$)
+by forcing it's modulus to be less than $1$. Note this
+may appear inconsistent but in reality it's just changing the
+error term in the discretisation since $\epsilon\ll 1$
+can be chosen to be of the order of the error in the
+finite difference approximations.
+
+\section{The Fortran Model}
+   Here we give a brief outline of the code and how it works.
+Firstly, since we will likely want to use single precision
+for the calculations, we use a nondimensional version of
+the equations in which the gas constant and Earth's radius
+are scaled to unity. If we introduce the scalings
+\begin{equation}\label{scalings}
+   u = {\cal U}\overline{u}, \hspace{0.15in}
+   t = {\cal T}\overline{t}, \hspace{0.15in}
+   T = \Theta\overline{T}, \hspace{0.15in}
+   P = \Pi\overline{P},
+\end{equation}
+where we note that $\lambda$, $\phi$, $\eta$ and $L$ are already
+dimensionless so that $\dot{\eta}$ has units of ${\cal T}^{-1}$
+and the Coriolis term will be $\Omega{\cal U}$ and the reference
+profile is scaled identically to Temperature.
+We first observe that, for advection, we require
+\begin{equation}\label{scaling1}
+   \frac{{\cal U}}{{\cal T}} = \frac{{\cal U}^2}{a}
+\hspace{0.15in} \implies \hspace{0.15in} {\cal T} = \frac{a}{{\cal U}},
+\end{equation}
+while in the pressure gradient terms we have
+\begin{equation}\label{scaling2}
+   \Pi = R\Theta = {\cal U}^2.
+\end{equation}
+If we now choose to fix $\Theta$ we have
+\begin{equation}\label{scalings_final}
+  {\cal U} = \sqrt{R\Theta}, \hspace{0.15in}
+  \Pi      = R\Theta, \hspace{0.15in}
+  {\cal T} = \frac{a}{\sqrt{R\Theta}}.
+\end{equation}
+To get a feeling for what these scalings mean assume,
+for example, that we have chosen $\Theta$ so that
+$(\Pi =)R\Theta=288^2$ (i.e. $\Theta\approx 288$K) then a 40ms$^{-1}$
+ velocity will be equivalent to $\approx 0.14$. The time scale
+${\cal T}$ is then approximately $22122$s which is a little over
+6 hours and a half hour timestep is roughly $0.08$.
+The final, nondimensional, quantity to consider is the
+(inverse) global Rossby number (remember that $\Omega$ is twice the 
+Earth's rotation rate)
+\begin{equation}\label{Rossby_num}
+R_o^{-1} = \Omega{\cal T}
+\end{equation}
+which will then be around $3.23$.
+
+\subsection{Code structure}
+
+The base code is built from {\tt model.F90} which basically
+contains the Fortran main program which controls the time stepping
+of the dynamical core. The \emph{header files} will be
+discussed separately but suffice to say these control the
+setting/configuration of the model.\\
+
+\noindent {\tt phys$\_$consts.F90}:
+  This is basically a list of all the physical constants for the
+atmosphere.\\
+
+\noindent {\tt nondim.F90}: These parameters are used to set the
+non-dimensionalisation of the model and are used for rescaling to and
+from physical scales.\\
+
+\noindent {\tt params.F90}: These are the constants that control
+the running of the dynamics such as time step, run length, etc.
+Many of the values of these parameters are obtained from the
+header files.\\
+
+\noindent {\tt wrap.F90}: Code for performing wrapping fields on the
+sphere.\\
+
+\noindent {\tt grid$\_$functions.F90}: Various options for relating 
+the computational coordinate $\eta$ to $\sigma$.\\
+
+\noindent {\tt grid.F90}: This sets the grid constants.\\
+
+\noindent {\tt ref$\_$params.F90}: This contains the parameters
+related to the reference profile used in the semi-implicit procedure
+related constants that depend only on the vertical coordinate.\\
+
+\noindent {\tt solver$\_$mods.F90}: These are settings for the 
+linear solver and vertical matrix.\\
+
+\noindent {\tt fields.F90}: This contains the module with the
+fields used to describe the current model state as well as well
+as the sources for the used in the transport, solver and physics/neural net.\\
+
+\noindent {\tt held$\_$suarz.F90}: Parameters describing the Held-Suarez
+test as well as subroutines for calculating the forcing functions and
+time/zonally averaged statistics.\\
+
+\noindent {\tt model$\_$step.F90}: This code actually performs the
+model time stepping between calls to the physics/neural net.\\
+
+\noindent {\tt idealised.F90}: Initialisation code for starting the
+model.\\
+
+\noindent {\tt calc$\_$etadot$\_$p.F90}: This calculates the
+vertical velocity for use by the transport code.\\
+
+\noindent {\tt ref$\_$prof.F90}: Sets the reference profiles and
+other related constants.\\
+
+\noindent {\tt vert$\_$matrix.F90}: This contains the code which
+initialised the vertical coefficients for the vertical part
+of the Poisson equation. This file also contains the code
+which LU-factorises the matrix as well as the code used
+by the solver to invert this matrix at every column.\\
+
+\noindent {\tt dpnts.F90}: Code for calculating the departure
+points, interpolation weights and linear interpolation of the
+wind vector to the departure point.\\
+
+\noindent {\tt interpolation.F90}: Interpolation routines used
+by advection: linear, cubic and horizontal/vertical split cubic.\\
+
+\noindent {\tt sl$\_$advection.F90}: This actually performs the
+transport of all the fields, as well as deriving departure 
+points for the staggered termperature.\\
+
+\noindent {\tt forcing.F90}: Code related to calculating 
+physics/neural net forcing and initialising the source terms.\\
+
+\noindent {\tt set$\_$geopot.F90}: Used to initialise the modified
+geopotential $P$ and calculate the actual geopotential from $P$
+id required.\\
+
+\noindent {\tt press$\_$grad.F90}: Subroutines for calculatation
+parts of the \emph{pressure gradient} force used in the
+solvers back-substituition and sources for momentum.\\
+
+\noindent {\tt divergence.F90}: Calculates the 3D divergence 
+used to calculate the temperature forcing as well as the right
+hand side of the Poisson equation.\\
+
+\noindent {\tt solver$\_$rhs.F90}: Calculates the right hand side of
+the Poisson equation.\\
+
+\noindent {\tt update$\_$fields.F90}: Updates the fields to the
+new time step value using the new estimate of $P$.\\
+
+\noindent {\tt solver.F90}: Solver step; builds right hand side,
+ calls solver and updates the fields.\\
+
+\noindent {\tt linear$\_$solvers.F90}: Various linear solvers 
+for the Poisson matrix problem.\\
+
+\noindent {\tt laplacian.F90}: Calculates the horizontal component
+of the Poisson equation.\\
+
+\noindent {\tt matrix.F90}: Calculates the action of the Poisson 
+ operator on a field as used by the linear solver. Also contains
+ the vertical preconditioner call.\\
+
+\noindent {\tt global$\_$sums.F90}: Useful code for calculating 
+common global reductions.
+
+%#include "field_out.F90"
+
+%#include "check_stability.F90"
+%#include "convect.F90"
+%#include "polar_cap.F90"
+
+%#include "rw_dmp.F90"
+
+
+
+\section*{References}
+
+\noindent
+Robert, A, Henderson, J., Turnbull, C. (1972).
+\emph{An implicit time integration scheme for 
+baroclinic models of the atmosphere}.
+Mon. Wea. Rev. {\bf 100}(5): 329--335.\\
+
+\noindent
+Corby, G.A., Gilchrist, A. and Newson, R.L. (1972).
+\emph{A general circulation model of the atmosphere suitable for
+ long period integrations}. Q.J.R. Meteorol. Soc. {\bf 98}: 809-832.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\appendix
+\section{The energy equation}
+The internal energy equation is
+\begin{equation}\label{IE}
+  C_v\rho\frac{{\rm D}T}{{\rm D}t} = -p\nabla\cdot\vect{u}
+  = \frac{p}{\rho}\frac{{\rm D}\rho}{{\rm D}t},
+\end{equation}
+where $C_v$ is the specific heat capacity at constant
+volume ($R=C_p - C_v$) and we have used the
+continuity equation to replace the divergence term.
+Now, from  the equation of state, we have
+\begin{equation}
+\frac{{\rm D}\rho}{{\rm D}t} = \frac{1}{R}
+\frac{{\rm D}\,\,\,}{{\rm D}t}
+\left( \frac{p}{T} \right)
+= \frac{1}{R}\left(
+  \frac{1}{T}\frac{{\rm D}p}{{\rm D}t}
+  - \frac{p}{T^2}\frac{{\rm D}T}{{\rm D}t}
+\right)
+\end{equation}
+so that, in \see{IE}, we have
+\begin{equation}\label{IE2}
+\left( C_v\rho + \frac{p^2}{R\rho T^2}\right)
+\frac{{\rm D}T}{{\rm D}t}
+= \frac{{\rm D}p}{{\rm D}t}
+\end{equation}
+which can be rewritten as, eliminating $\rho$ using the
+equation of state,
+\begin{equation}\label{IE_p}
+  \frac{{\rm D}T}{{\rm D}t}
+  = \frac{\kappa T}{p}
+\frac{{\rm D}p}{{\rm D}t}
+\end{equation}
+
+\section{Potential temperature and static stability}\label{theta_def}
+  The potential temperature $\theta$ is related to
+the actual temperature via
+\begin{equation}
+    \theta = T/\Pi,
+\end{equation}
+where $\Pi = (p_s\sigma)^\kappa$ in sigma coordinates.
+Static stability requires that
+\begin{equation}\label{stab_def}
+\dby{\theta}{z} \ge 0,
+\end{equation}
+which can also be written as
+\begin{equation}
+   \dby{p}{z}\dby{\theta}{p} = -\frac{\rho g}{p_s}\dby{\theta}{\sigma},
+\end{equation}
+so we can replace \see{stab_def} with
+\begin{equation}
+   \dby{\theta}{\sigma} \le = 0 \hspace{0.15in}\implies\hspace{0.15in}
+\dby{\theta}{\eta} \ge 0,
+\end{equation}
+as we would  expect.
+From the definition of $\theta$ we have
+\begin{equation}
+   \dby{\theta}{\eta} = \frac{1}{\Pi}\dby{T}{\eta}
+                       -\frac{T}{\Pi^2}\dby{\Pi}{\eta},
+\end{equation}
+with
+\begin{equation}
+   \frac{1}{\Pi}\dby{\Pi}{\eta}
+   = -\kappa m,
+\end{equation}
+from the definition of $\eta$ and $\sigma$. We now have
+\begin{equation}
+   \dby{\theta}{\eta} = \frac{1}{\Pi}\left(\dby{T}{\eta}
+                       + \kappa m T\right),
+\end{equation}
+which we see is related to the definition of $\Gamma^*$ in \see{stab_coef}
+for the reference profile; i.e.
+\begin{equation}
+   \Gamma = \dby{T}{\eta} + \kappa m T,
+\end{equation}
+is required for static statbility.
+
+\section{Semi-discrete sources and operators}
+We start by defining the time level $n$ sources, prior to semi-Lagrangian
+advection,
+\begin{eqnarray}\label{Qu}
+  Q_u^n &=& u^n - \frac{\beta\delta t}{h_1}\left(\dby{P^n}{\lambda}
+                  + R(T^n-T^*)\dby{L^n}{\lambda}\right)
+                + \delta t (\beta f_3 v^{n} + S_u),\\
+  Q_v^n &=& v^n - \frac{\beta \delta t}{h_2}\left(\dby{P^n}{\phi}
+                  + R(T^n-T^*)\dby{L^n}{\xi}\right)
+                - \delta t( \beta f_3 u^{n} -S_v),\nonumber
+\end{eqnarray}
+where $f_3 = f\sin\phi$ and $\beta = 1-\alpha$. The sources for the momentum equation
+are then obtained, via the shallow version of ENDGames rotation matrix,
+as
+\begin{eqnarray}\label{Ru}
+  R_u^n & = & M_{11}Q_u|^n_d + M_{12}Q_v|^n_d,\\
+  R_v^n & = & M_{21}Q_u|^n_d + M_{22}Q_v|^n_d.\nonumber
+\end{eqnarray}
+The remaining part of the Coriolis, which we will lag in the
+iterative process, is simply
+\begin{equation}
+    R_u^{n*} = \alpha\delta t f_3v^{n*},\hspace{0.15in}
+    R_v^{n*} =-\alpha\delta t f_3u^{n*}.
+\end{equation}
+For the energy equation we have
+\begin{equation}
+ R_T^n = T^n - \beta\kappa\delta t T^n\left[ m\dot{\eta}^n
+   + \nabla_H\cdot\vect{u}^n 
+   + \frac{1}{h_3}\dby{\,\,\,}{\eta}\left( h_3\dot{\eta}^n\right)
+   \right] + \delta t S_T,
+\end{equation}
+and for the surface pressure
+\begin{equation}
+   R_L^n = L^n - \beta\delta t \left( \nabla_H\cdot\vect{u}^n
+         + \frac{1}{h_3}\dby{\,\,\,}{\eta}\left(h_3\dot{\eta}^n\right)
+         \right).
+\end{equation}
+
+\section{Inverting the vertical matrix}
+The matrix structure in the vertical, which is the same for each column,
+is essentially a tridiagonal matrix but with an extra entry on the
+final row which links the surface to the lid. This problem
+can be written as
+\begin{equation}\label{tridg1}
+  a_k P_{k-1} + b_kP_k + c_kP_{k+1} = r_k,
+\end{equation}
+for $k=0,1,2,\ldots, N$ with, for $k=N+1$,
+\begin{equation}\label{tridg1a}
+  s P_0 + a_{N+1}P_N + b_{N+1}P_{N+1} = r_{N+1},
+\end{equation}
+where we note that $a_0\equiv 0$. We factorise this using a LU-factorisation
+and so write
+\begin{equation}\label{U_mult}
+   Q_k = P_k + u_kP_{k+1},
+\end{equation}
+for $k=0,1,\ldots N$ which we relate to the solution using
+\begin{equation}\label{L_mult}
+   l_kQ_{k-1} + d_kQ_k = r_k,
+\end{equation}
+for $k=0,1,\ldots, N$ with, for the final row,
+\begin{equation}\label{L_mult2}
+   \sum_{k=0}^{N+1} L_k Q_k = r_{N+1}.
+\end{equation}
+For $k=0,1,\ldots, N$ we then have, as usual
+\begin{equation}\label{equate_LU}
+  l_k(P_{k-1} + u_{k-1}P_k) + d_k(P_k + u_kP_{k+1}) = r_k
+\end{equation}
+and, on the final row
+\begin{equation}
+  \sum_{k=0}^{N+1} L_k(P_k + u_kP_{k+1}) = r_{N+1}.
+\end{equation}
+Comparing this to the original problem yields
+\begin{equation}\label{triLU}
+   l_k = a_k,\hspace{0.15in}
+   d_k = b_k - l_ku_{k-1},\hspace{0.15in}
+   u_k = c_k/d_k,
+\end{equation}
+for $k=1,2,\ldots,N$ with
+\begin{equation}
+  l_0 = 0,\hspace{0.15in} d_0 = b_0, \hspace{0.15in}
+  u_0 = c_0/d_0.
+\end{equation}
+This is just the usual tridiagonal LU factorisation for all but the
+final level for which we have
+\begin{equation}
+  L_0P_0 + \sum_{k=1}^{N-1}(L_k + L_{k-1}u_{k-1})P_k
+  + L_NP_N + L_{N+1}P_{N+1} = r_{N+1}.
+\end{equation}
+All the terms inside the sum must be zero and so we have
+\begin{equation}
+   L_k = - L_{k-1}u_{k-1},
+\end{equation}
+for $k=1,2,\ldots, N-1$. The remaining terms then require
+\begin{equation}
+  L_0 = s,\hspace{0.15in}
+  L_N = a_{N+1} - L_{N-1}u_{N-1}, \hspace{0.15in}
+  L_{N+1} = b_{N+1} - L_Nu_N.
+\end{equation}
+
+
+\end{document}

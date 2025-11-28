@@ -1,0 +1,15 @@
+output every 1 day after 0 day
+u      on level   500
+u      on level   700
+v      on level   700
+v      on level   500
+Temp   on level   850
+Temp   on level   700
+Height on level   700
+Pressure  on surface
+Temp      on surface
+
+Tracer 1 on level 500
+tracer 2 on level 700
+tracer 1 on level 850
+tracer 3 on surface

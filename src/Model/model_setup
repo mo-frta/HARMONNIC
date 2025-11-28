@@ -1,0 +1,30 @@
+use autodiff          false
+number points lambda  180
+number points phi     90
+number levels         40
+
+time period           1hour
+steps per period      2
+physics period        1day
+physics frequency     10
+
+run period            1day
+run length            10
+
+linear solver         bicgstab
+
+number tracers        3
+
+advect velocity       cubic
+advect temperature    cubic
+advect pressure       cubic
+advect tracer         cubic
+
+grid                  constant
+
+reference profile     isothermal
+reference temperature 240.0
+use physics           None
+use orography         None
+
+initial               baroclinic_wave
