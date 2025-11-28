@@ -27,6 +27,9 @@ ifort -r8 $OPTS -oRunDir/model.exe Model/model.F90 \
 #    -I$NF_INC -L$NF_LIB -lnetcdff -I$ML_DIR -traceback #-check all -g -fpe0
 
 if [ $? -eq 0 ]; then
+   cp nn_control.nml RunDir
+   cp run.pbs RunDir
+
    rm -f *.mod
    rm -f control.h
    cd RunDir
