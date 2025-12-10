@@ -42,10 +42,10 @@ prep: $(RUNDIR)/diagnostic_settings.dat control.h
 $(RUNDIR):
 	mkdir -p $(RUNDIR)
 
-control.h: Model/make_cntrl_file.py
+control.h: Model/make_cntrl_file.py Model/model_setup
 	python Model/make_cntrl_file.py model_setup > control.h
 
-$(RUNDIR)/diagnostic_settings.dat: Model/make_diags_setup.py | $(RUNDIR)
+$(RUNDIR)/diagnostic_settings.dat: Model/make_diags_setup.py Model/diagnostic_setup | $(RUNDIR)
 	python Model/make_diags_setup.py diagnostic_setup > $(RUNDIR)/diagnostic_settings.dat
 
 model: prep $(MODEL_EXE)
@@ -53,14 +53,18 @@ model: prep $(MODEL_EXE)
 # LFRic environment setup via modulefiles (plus Intel Fortran compiler)
 LFRIC_ENV := ml use ~lfricadmin/lmod && ml lfric && ml ifort
 
-$(MODEL_EXE): $(MODEL_SRC) | $(RUNDIR)
+
+# Header dependencies (ensure rebuild when any headers change)
+HEADERS := control.h Model/array_def.h Model/check_opts.h Model/files.h Model/solver_params.h
+
+$(MODEL_EXE): $(MODEL_SRC) $(HEADERS) | $(RUNDIR)
 	$(LFRIC_ENV) && $(FC) $(FFLAGS) $(LDFLAGS) -o $(MODEL_EXE) $(MODEL_SRC) -I$(NF_INC) $(NFLIBS) -I$(ML_DIR)
 	@cp nn_control.nml $(RUNDIR) 2>/dev/null || true
 	@cp run.pbs $(RUNDIR) 2>/dev/null || true
 
-create_data: $(CREATE_DATA_EXE)
+create_data: prep $(CREATE_DATA_EXE)
 
-$(CREATE_DATA_EXE): $(CREATE_DATA_SRC) | $(RUNDIR)
+$(CREATE_DATA_EXE): $(CREATE_DATA_SRC) $(HEADERS) | $(RUNDIR)
 	$(LFRIC_ENV) && $(FC) $(FFLAGS) $(LDFLAGS) -o $(CREATE_DATA_EXE) $(CREATE_DATA_SRC) -I$(NF_INC) $(NFLIBS) -I$(ML_DIR)
 
 run_model: model

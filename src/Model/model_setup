@@ -4,12 +4,12 @@ number points phi     90
 number levels         40
 
 time period           1hour
-steps per period      2
+steps per period      5
 physics period        1day
-physics frequency     10
+physics frequency     1
 
-run period            1day
-run length            10
+run period            1hour
+run length            1
 
 linear solver         bicgstab
 
