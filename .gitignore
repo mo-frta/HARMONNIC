@@ -1,4 +1,6 @@
-# Prerequisites
+# Build/run artifacts (do not commit)
+src/RunDir/
+src/control.h# Prerequisites
 *.d
 
 # Compiled Object files
