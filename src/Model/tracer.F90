@@ -9,7 +9,7 @@ integer                      :: i,j,k, m
 real                         :: x, y, z
 
 if( num_tracers >0 ) then
-      allocate( tracers(HDIMS,N_levels,num_tracers) )
+      allocate( tracers(i_start:i_end,j_start:j_end,N_levels,num_tracers) )
    else
       return
    endif

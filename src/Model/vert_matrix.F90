@@ -97,9 +97,10 @@ end subroutine lu_dcmp
 
 subroutine vert_solve(x, r)
 use vert_matrix
+use params, only: i_start, i_end, j_start, j_end, N_levels
 implicit none
 
-real,   dimension(HDIMS,0:N_levels+1)    :: x, r
+real,   dimension(i_start:i_end, j_start:j_end, 0:N_levels+1)    :: x, r
 integer                                  :: i, j, k, kk
 integer                                  :: lid
 

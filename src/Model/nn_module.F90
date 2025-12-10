@@ -1,5 +1,6 @@
 module nn_mod
-   use params,                         only : N_levels, N_phi
+   use module_control,                 only : NN_FILE_PATH
+   use params,                         only : N_levels, N_phi, i_start, i_end, j_start, j_end
    use neural_network
    integer, parameter                      :: max_samples = 10
    integer, parameter                      :: num_ij_vals = 2*N_phi
@@ -58,19 +59,19 @@ contains
 ! training data:
 
    if( nn_training ) then
-      allocate( u_train(HDIMS,N_levels,n_train),                               &
-                u_truth(HDIMS,N_levels,n_train),                               &
-                v_train(HDIMS,N_levels,n_train),                               &
-                v_truth(HDIMS,N_levels,n_train) )
+      allocate( u_train(i_start:i_end,j_start:j_end,N_levels,n_train),                               &
+                u_truth(i_start:i_end,j_start:j_end,N_levels,n_train),                               &
+                v_train(i_start:i_end,j_start:j_end,N_levels,n_train),                               &
+                v_truth(i_start:i_end,j_start:j_end,N_levels,n_train) )
 
-      allocate( w_train(HDIMS,0:N_levels,n_train),                             &
-                w_truth(HDIMS,0:N_levels,n_train),                             &
-                t_train(HDIMS,0:N_levels,n_train),                             &
-                t_truth(HDIMS,0:N_levels,n_train) )
-      allocate( p_train(PDIMS,n_train), p_truth(PDIMS,n_train) )
+      allocate( w_train(i_start:i_end,j_start:j_end,0:N_levels,n_train),                             &
+                w_truth(i_start:i_end,j_start:j_end,0:N_levels,n_train),                             &
+                t_train(i_start:i_end,j_start:j_end,0:N_levels,n_train),                             &
+                t_truth(i_start:i_end,j_start:j_end,0:N_levels,n_train) )
+      allocate( p_train(i_start:i_end,j_start:j_end,0:N_levels+1,n_train), p_truth(i_start:i_end,j_start:j_end,0:N_levels+1,n_train) )
 
-      allocate( l_train(HDIMS,n_train), l_truth(HDIMS,n_train) )
-      allocate( z_train(HDIMS,n_train) )
+      allocate( l_train(i_start:i_end,j_start:j_end,n_train), l_truth(i_start:i_end,j_start:j_end,n_train) )
+      allocate( z_train(i_start:i_end,j_start:j_end,n_train) )
 
       call read_training_data()
       endif
@@ -294,6 +295,7 @@ contains
 
    subroutine initialise_network()
    use params, only : N_levels
+   use module_control, only : NN_FILE_PATH
    implicit none
    logical                             :: nnfile_exists
    integer                             :: nn_in, n_bk
@@ -319,7 +321,7 @@ contains
    nn_layout(2) = nn_in
    nn_layout(3) = nn_in
 
-   inquire( file = NN_FILE, exist = nnfile_exists )
+   inquire( file = NN_FILE_PATH, exist = nnfile_exists )
 
    if( nn_training ) then
          if( restart_training .or. .not. nnfile_exists ) then
@@ -327,13 +329,13 @@ contains
                call reset_activation(nnet, hidden_layer_activation = act_tanh)
                call reset_activation(nnet, output_layer_activation = act_none)
             else
-               call init_network(nnet, NN_FILE)
+               call init_network(nnet, NN_FILE_PATH)
             endif
       else ! not training but running with a neural net
          if( nnfile_exists ) then
-               call init_network(nnet, NN_FILE)
+               call init_network(nnet, NN_FILE_PATH)
             else
-               print*,"File ", NN_FILE
+               print*,"File ", NN_FILE_PATH
                print*,"does not exist"
                call init_network(nnet,nn_layout)
                stop

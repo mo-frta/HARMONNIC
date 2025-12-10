@@ -9,8 +9,8 @@ contains
    subroutine wrap_vels(u_fld, v_fld, w_fld)
    use params
    implicit none
-   real,              dimension(HDIMS,N_levels)   :: u_fld, v_fld
-   real,    optional, dimension(HDIMS,0:N_levels) :: w_fld
+   real,              dimension(i_start:i_end, j_start:j_end, N_levels)   :: u_fld, v_fld
+   real,    optional, dimension(i_start:i_end, j_start:j_end, 0:N_levels) :: w_fld
 
    call wrap_field(u_fld,N_levels, is_vector = .true.)
    call wrap_field(v_fld,N_levels, is_vector = .true.)
@@ -36,7 +36,7 @@ contains
    use params
    implicit none
    integer                         :: nlevs
-   real,    dimension(HDIMS,nlevs) :: fld
+   real,    dimension(i_start:i_end, j_start:j_end, nlevs) :: fld
    logical, optional               :: is_vector
    real                            :: isgn
    integer                         :: i, j, i_wrap
@@ -79,7 +79,7 @@ contains
    subroutine wrap_2D(fld)
    use params
    implicit none
-   real,    dimension(HDIMS)  :: fld
+   real,    dimension(i_start:i_end, j_start:j_end)  :: fld
    integer                    :: i, j, i_wrap
 
 ! North south - folds around mid point

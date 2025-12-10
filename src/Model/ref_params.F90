@@ -1,5 +1,6 @@
 module reference_profs
    use params,    only : N_levels
+   use module_control, only: T_REF_OPT, T_REF_SURF, T_LAPSE_RATE
 
    integer, parameter :: T_ref_from_rfile = 0
    integer, parameter :: T_ref_isothermal = 1

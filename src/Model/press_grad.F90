@@ -5,8 +5,8 @@
 subroutine gradP(P, P_x, P_y)
 use grid
 implicit none
-real, dimension(HDIMS,0:N_levels+1) :: P
-real, dimension(HDIMS,N_levels)     :: P_x, P_y
+real, dimension(i_start:i_end, j_start:j_end, 0:N_levels+1) :: P
+real, dimension(i_start:i_end, j_start:j_end, N_levels)     :: P_x, P_y
 real                                :: rdx, rdy
 integer                             :: i, j, k
 
@@ -30,13 +30,14 @@ end subroutine gradP
 ! This version is the full pressure gradient
 
 subroutine grad_full(P_x, P_y, Iu)
+use params
 use grid
 use primary_fields,  only : P, log_ps, Temp
 use reference_profs, only :  T_ref_p
 implicit none
 integer                           :: Iu
-real, dimension(HDIMS,N_levels)   :: P_x, P_y
-real, dimension(HDIMS)            :: L_x, L_y
+real, dimension(i_start:i_end, j_start:j_end, N_levels)   :: P_x, P_y
+real, dimension(i_start:i_end, j_start:j_end)            :: L_x, L_y
 real                              :: rdx, rdy
 real                              :: T_p, T_e, T_w, T_n, T_s
 real                              :: T_l, T_r, T_0

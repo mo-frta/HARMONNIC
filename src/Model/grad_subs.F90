@@ -5,7 +5,7 @@
    use primary_fields,     only : P_lambda, P_phi 
    use physical_constants, only : Cp
    implicit none
-   real,     dimension(HDIMS)  :: T, P
+   real,     dimension(i_start:i_end, j_start:j_end)  :: T, P
    integer                     :: i, j, k
    real                        :: Tav, p_diff
    real                        :: rdx, rdy, r_dx, r_dy
@@ -48,7 +48,7 @@
    use grid
    use primary_fields,     only : div_u
    implicit none
-   real,    dimension(HDIMS)   :: u, v, w
+   real,    dimension(i_start:i_end, j_start:j_end)   :: u, v, w
    real                        :: rdx, rdy, rdz
    real                        :: du, dv, dw
    real                        :: d_l, d_r, vj, uj

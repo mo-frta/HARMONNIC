@@ -1,7 +1,7 @@
 function inner_prod(x,y)
 use params
 implicit none
-real,    dimension(PDIMS)  :: x, y
+real,    dimension(i_start:i_end, j_start:j_end, 0:N_levels+1)  :: x, y
 real                       :: inner_prod
 real                       :: dot_prod
 integer                    :: i, j, k
@@ -28,7 +28,7 @@ use params
 implicit none
 real                             :: gmres1_coef
 real                             :: err
-real, dimension(PDIMS)           :: s, t
+real, dimension(i_start:i_end, j_start:j_end, 0:N_levels+1)           :: s, t
 real, dimension(3)               :: tmp
 integer                          :: i, j, k
 
@@ -55,7 +55,7 @@ subroutine gmres2_coef(r,s,t, omg1,omg2)
 use params
 implicit none
 real,                   intent(out) :: omg1, omg2
-real, dimension(PDIMS), intent(in)  :: r, s, t
+real, dimension(i_start:i_end, j_start:j_end, 0:N_levels+1), intent(in)  :: r, s, t
 real, dimension(5)                  :: tmp
 real                                :: ss, st, tt
 integer                             :: i, j, k

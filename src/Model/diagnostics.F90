@@ -1,5 +1,6 @@
 module diagnostics
    use params
+   use module_array_def, only: XDIMS, YDIMS
    use physical_constants, only : p_zero, g
 
    integer, parameter                     :: dg_u  = 1
@@ -20,6 +21,7 @@ module diagnostics
 contains
 
    subroutine init_diags()
+   use module_control, only: DIAGS_FILE
    use time_constants
    use params, only : dt
    implicit none
@@ -33,7 +35,7 @@ contains
    allocate(diag_label(num_diags))
    allocate(diag_field(num_diags))
    allocate(diag_level(num_diags))
-   allocate(diags(DIM2D,num_diags))
+   allocate(diags(XDIMS, YDIMS, num_diags))
 
    read(10,*) opt, freq, freq_units, strt, strt_units
 
@@ -138,7 +140,7 @@ contains
    character(len=*)                   :: fnam
    character(len=4)                   :: cnum
    integer                            :: num
-   real,   dimension(DIM2D,num_diags) :: diags
+   real,   dimension(XDIMS, YDIMS, num_diags) :: diags
    real                               :: gh_scale
    real                               :: p_lev
    integer                            :: i, j, k
@@ -184,13 +186,15 @@ contains
 
 
    subroutine dg_at_p(dg, fld, N, p_lev, dg_sc)
+   use params
+   use module_array_def, only: XDIMS, YDIMS
    use non_dim_scalings
    use grid,              only : sigma_levs, w_sigma_levs
    use primary_fields,    only : log_ps
    implicit none
    integer                             :: N
-   real,   dimension(DIM2D)            :: dg
-   real,   dimension(HDIMS,N)          :: fld
+   real,   dimension(XDIMS, YDIMS)            :: dg
+   real,   dimension(i_start:i_end, j_start:j_end, N)          :: fld
    real                                :: p_lev, dg_sc
    real,   dimension(N)                :: s_levs
    real                                :: p_n, p_np1

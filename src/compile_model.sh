@@ -20,11 +20,11 @@ export NF_INC=$NF_DIR/include
 export OPTS="-xhost -no-wrap -fp-model=precise"
 export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$NF_LIB
 
-ifort -r8 $OPTS -oRunDir/model.exe Model/model.F90 \
-   -I$NF_INC -L$NF_LIB -lnetcdff -I$ML_DIR -traceback # -check all -g -fpe0
+#ifort -r8 $OPTS -oRunDir/model.exe Model/model.F90 \
+#   -I$NF_INC -L$NF_LIB -lnetcdff -I$ML_DIR -traceback # -check all -g -fpe0
 
-#ifort -r8 $OPTS -omodel.exe create_data.F90 \
-#    -I$NF_INC -L$NF_LIB -lnetcdff -I$ML_DIR -traceback #-check all -g -fpe0
+ifort -r8 $OPTS -oRunDir/model.exe Model/create_data.F90 \
+    -I$NF_INC -L$NF_LIB -lnetcdff -I$ML_DIR -traceback #-check all -g -fpe0
 
 if [ $? -eq 0 ]; then
    cp nn_control.nml RunDir
@@ -33,5 +33,5 @@ if [ $? -eq 0 ]; then
    rm -f *.mod
    rm -f control.h
    cd RunDir
-   time ./model.exe > Model.out
+   time ./model.exe #> Model.out
 fi

@@ -19,7 +19,7 @@ call fix_poles(R_u_d, N_levels)
 call fix_poles(R_L_d, N_levels)
 call calc_solver_rhs()
 
-call LIN_SOLVER(P, R_p)
+call bicgstab(P, R_p)
 
 call update_fields()
 

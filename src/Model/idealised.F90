@@ -32,8 +32,3 @@ select case (init_option)
    end select
 
 end subroutine idl_init
-
-! Add idealised setup routines here
-
-#include "idl_sbr.F90"
-#include "idl_baro.F90"

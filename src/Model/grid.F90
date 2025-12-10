@@ -4,31 +4,33 @@ module grid
    use params
    use physical_constants,  only: g, pi, earth_radius
    use swap_halos
+   use module_array_def, only: XDIMS, YDIMS, ZDIMS
+   use module_control, only: OROG_FILE
 
    real,    parameter              :: dlambda = 2.0*pi/N_lambda
    real,    parameter              :: dphi    = pi/N_phi
    real,    parameter              :: deta    = 1.0/N_levels
 
-   real,    dimension(XDIMS)       :: lambda
-   real,    dimension(YDIMS)       :: phi
-   real,    dimension(0:YDIMS)     :: phi_v
-   real,    dimension(ZDIMS)       :: eta_levs, sigma_levs
-   real,    dimension(0:ZDIMS)     :: w_eta_levs, w_sigma_levs
-   real,    dimension(ZDIMS)       :: h3_p
-   real,    dimension(0:ZDIMS)     :: h3_w, mh3_w
+   real,    allocatable, dimension(:)       :: lambda
+   real,    allocatable, dimension(:)       :: phi
+   real,    allocatable, dimension(:)       :: phi_v
+   real,    allocatable, dimension(:)       :: eta_levs, sigma_levs
+   real,    allocatable, dimension(:)       :: w_eta_levs, w_sigma_levs
+   real,    allocatable, dimension(:)       :: h3_p
+   real,    allocatable, dimension(:)       :: h3_w, mh3_w
 
-   real,    dimension(YDIMS)       :: cos_phi, sin_phi, sec_phi
-   real,    dimension(YDIMS)       :: cos2_phi, sec2_phi
-   real,    dimension(XDIMS)       :: sin_lambda, cos_lambda
-   real,    dimension(0:YDIMS)     :: cos_phi_v
-   real,    dimension(YDIMS)       :: r_h1
+   real,    allocatable, dimension(:)       :: cos_phi, sin_phi, sec_phi
+   real,    allocatable, dimension(:)       :: cos2_phi, sec2_phi
+   real,    allocatable, dimension(:)       :: sin_lambda, cos_lambda
+   real,    allocatable, dimension(:)       :: cos_phi_v
+   real,    allocatable, dimension(:)       :: r_h1
    real                            :: r_h2
-   real,    dimension(XDIMS,YDIMS) :: f_cor
+   real,    allocatable, dimension(:,:)     :: f_cor
 
-   real,    dimension(HDIMS)       :: z_surf, phi_s
+   real,    dimension(i_start:i_end, j_start:j_end)       :: z_surf, phi_s
 
-   real,    dimension(HDIMS,N_levels)   :: r_p_levs
-   real,    dimension(HDIMS,0:N_levels) :: r_w_levs
+   real,    dimension(i_start:i_end, j_start:j_end, N_levels)   :: r_p_levs
+   real,    dimension(i_start:i_end, j_start:j_end, 0:N_levels) :: r_w_levs
 
 contains
 
@@ -37,6 +39,28 @@ contains
    integer                   :: i, j, k
    real                      :: zt, a
    real                      :: Salf, Calf, alf
+
+   ! Allocate grid arrays
+   allocate(lambda(N_lambda))
+   allocate(phi(N_phi))
+   allocate(phi_v(0:N_phi))
+   allocate(eta_levs(N_levels))
+   allocate(sigma_levs(N_levels))
+   allocate(w_eta_levs(0:N_levels))
+   allocate(w_sigma_levs(0:N_levels))
+   allocate(h3_p(N_levels))
+   allocate(h3_w(0:N_levels))
+   allocate(mh3_w(0:N_levels))
+   allocate(cos_phi(N_phi))
+   allocate(sin_phi(N_phi))
+   allocate(sec_phi(N_phi))
+   allocate(cos2_phi(N_phi))
+   allocate(sec2_phi(N_phi))
+   allocate(sin_lambda(N_lambda))
+   allocate(cos_lambda(N_lambda))
+   allocate(cos_phi_v(0:N_phi))
+   allocate(r_h1(N_phi))
+   allocate(f_cor(N_lambda,N_phi))
 
    a    = Earth_radius * rad_scale
 

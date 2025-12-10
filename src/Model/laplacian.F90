@@ -5,12 +5,13 @@
 ! definition to suppress the checkerboard mode
 
    subroutine laplace(P,Lap_p)
+   use params
    use grid
    use solver_params, only : lap_blend
    implicit none
-   real, dimension(HDIMS,0:N_levels+1) :: P
-   real, dimension(HDIMS,N_levels)     :: lap_P
-   real, dimension(HDIMS)              :: v_h
+   real, dimension(i_start:i_end, j_start:j_end, 0:N_levels+1) :: P
+   real, dimension(i_start:i_end, j_start:j_end, N_levels)     :: lap_P
+   real, dimension(i_start:i_end, j_start:j_end)              :: v_h
    real                                :: rdx, rdy
    real                                :: lap_a, lap_c
    real                                :: p_xx_a, p_yy_a

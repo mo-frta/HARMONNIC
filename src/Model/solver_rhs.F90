@@ -1,4 +1,5 @@
 subroutine calc_solver_rhs()
+use params
 use physical_constants, only : kappa, g
 use reference_profs,    only : gma_str, T_ref, mu_s, mu_t
 use grid,               only : z_surf, h3_w, cos2_phi
@@ -8,7 +9,7 @@ use swap_halos
 implicit none
 integer                            :: i, j, k
 real                               :: s, t
-real, dimension(HDIMS,N_levels)    :: R_div
+real, dimension(i_start:i_end, j_start:j_end, N_levels)    :: R_div
 
 ! Modify R_t_d to be R_theta
 

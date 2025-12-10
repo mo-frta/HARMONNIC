@@ -3,7 +3,6 @@ subroutine set_helm_coefs()
 use grid
 use physical_constants, only : Cp, gamma
 use primary_fields
-use helm_matrix
 implicit none
 integer                      :: i, j, k
 real                         :: rdeta, hm_b
@@ -87,14 +86,11 @@ end subroutine set_helm_coefs
 ! This routine calculates the "staggered" pressure
 ! gradient for the solver - so it looks like a C-grid
 
-subroutine helm_p_grad(p)
+subroutine calc_helm_lap(p, g, h1, h2, fac, sig)
+use params
 use grid
-use primary_fields
-use physical_constants
-use helm_matrix
 implicit none
-real,   dimension(HDIMS)     :: p
-integer                      :: i, j, k
+real,   dimension(i_start:i_end, j_start:j_end)     :: p
 
 
 ! These are boundary conditions - this could be done 
@@ -142,7 +138,6 @@ subroutine helm_divu()
 use grid
 use primary_fields
 use physical_constants
-use helm_matrix
 implicit none
 real                         :: rdx, rdy, rdz
 real                         :: du, dv, dw
@@ -175,11 +170,11 @@ end subroutine helm_divu
 
 
 subroutine calc_Ax(Ax,x)
+use params
 use grid
-use helm_matrix
 use swap_halos
 implicit none
-real, dimension(HDIMS)       :: x, Ax
+real, dimension(i_start:i_end, j_start:j_end)       :: x, Ax
 integer                      :: i, j, k
 
 call wrap(x)

@@ -3,10 +3,10 @@ use params
 use solver_params
 use swap_halos
 implicit none
-real,    dimension(PDIMS)  :: x, b
-real,    dimension(PDIMS)  :: r, cr
-real,    dimension(PDIMS)  :: p, t
-real,    dimension(PDIMS)  :: v, s, cs
+real,    dimension(i_start:i_end, j_start:j_end, 0:N_levels+1)  :: x, b
+real,    dimension(i_start:i_end, j_start:j_end, 0:N_levels+1)  :: r, cr
+real,    dimension(i_start:i_end, j_start:j_end, 0:N_levels+1)  :: p, t
+real,    dimension(i_start:i_end, j_start:j_end, 0:N_levels+1)  :: v, s, cs
 real                       :: rho, alf, omg, bet
 real                       :: nrm, tt, ts
 real                       :: err, init_err
@@ -138,9 +138,9 @@ use params
 use solver_params
 use swap_halos
 implicit none
-real,    dimension(PDIMS)              :: x, b
-real,    dimension(PDIMS)              :: r
-real,    dimension(PDIMS,gcr_k)        :: v, s
+real,    dimension(i_start:i_end, j_start:j_end, 0:N_levels+1)              :: x, b
+real,    dimension(i_start:i_end, j_start:j_end, 0:N_levels+1)              :: r
+real,    dimension(i_start:i_end, j_start:j_end, 0:N_levels+1, gcr_k)        :: v, s
 real                                   :: alf, bet
 real                                   :: err, init_err, sc_err
 integer                                :: i, j, k, k_start
@@ -288,10 +288,10 @@ use solver_params
 use swap_halos
 implicit none
 real,    parameter                 :: Tiny  = 1.0e-16
-real,    dimension(PDIMS)          :: x, b
-real,    dimension(PDIMS)          :: r, cr
-real,    dimension(PDIMS)          :: Ax, u, t
-real,    dimension(PDIMS)          :: v, s, w
+real,    dimension(i_start:i_end, j_start:j_end, 0:N_levels+1)          :: x, b
+real,    dimension(i_start:i_end, j_start:j_end, 0:N_levels+1)          :: r, cr
+real,    dimension(i_start:i_end, j_start:j_end, 0:N_levels+1)          :: Ax, u, t
+real,    dimension(i_start:i_end, j_start:j_end, 0:N_levels+1)          :: v, s, w
 real                               :: rho0, rho1, alf
 real                               :: omg1, omg2, bet
 real                               :: gma

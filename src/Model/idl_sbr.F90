@@ -80,10 +80,11 @@ end subroutine idl_sbr
 
 
 subroutine perturb(fld, N, amount)
+use params, only: i_start, i_end, j_start, j_end
 use grid
 implicit none
 integer                                :: N
-real,   dimension(HDIMS,N)             :: fld
+real,   dimension(i_start:i_end, j_start:j_end, N)             :: fld
 real                                   :: amount
 real                                   :: rad, sc, x, y
 real                                   :: xo, z

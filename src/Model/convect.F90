@@ -1,5 +1,6 @@
 
    subroutine convection(Temp)
+   use params
    use grid
    use physical_constants, only : kappa
    use phys_forcing,       only : S_T_conv
@@ -7,7 +8,7 @@
    implicit none
    real, parameter                   :: eps = 1.0e-3
    real, parameter                   :: dmp = 0.1
-   real, dimension(HDIMS,0:N_levels) :: Temp
+   real, dimension(i_start:i_end, j_start:j_end, 0:N_levels) :: Temp
 !  real, dimension(HDIMS,0:N_levels) :: T_conv
 !  real, dimension(0:N_levels)       :: Tmp
    real                              :: nu, mu, ST_old

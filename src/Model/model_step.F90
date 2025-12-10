@@ -13,7 +13,7 @@ integer                  :: number_sub_steps
 integer                  :: i, j, k, kk, step
 integer                  :: out_loop
 integer                  :: cnt
-real,  dimension(HDIMS)  :: diag
+real,  dimension(i_start:i_end, j_start:j_end)  :: diag
 
 
 do step = 1, call_to_physics

@@ -6,7 +6,7 @@ use reference_profs, only : K_w, T_ref, T_ref_p
 use sources, only : R_u_d, R_v_d, R_t_d
 use swap_halos
 implicit none
-real, dimension(HDIMS,N_levels)    :: P_x, P_y
+real, dimension(i_start:i_end, j_start:j_end, N_levels)    :: P_x, P_y
 real                               :: P_eta, dTemp
 real                               :: rdz, L, rdeta
 integer                            :: i, j, k

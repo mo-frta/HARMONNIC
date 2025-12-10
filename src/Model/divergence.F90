@@ -1,9 +1,10 @@
    subroutine div_u(u,v,w, div)
+   use params
    use grid
    implicit none
-   real, dimension(HDIMS,N_levels)   :: u, v
-   real, dimension(HDIMS,0:N_levels) :: w
-   real, dimension(HDIMS,N_levels)   :: div
+   real, dimension(i_start:i_end, j_start:j_end, N_levels)   :: u, v
+   real, dimension(i_start:i_end, j_start:j_end, 0:N_levels) :: w
+   real, dimension(i_start:i_end, j_start:j_end, N_levels)   :: div
    real                              :: du, dv, dw
    real                              :: rdx, rdy, rdz
    integer                           :: i, j, k

@@ -1,35 +1,28 @@
-#include "control.h"
-#include "array_def.h"
-#include "solver_params.h"
-#include "files.h"
-#include "check_opts.h"
-
-#include "decima_core.f90"
-
-#include "phys_consts.F90"
-#include "nondim.F90"
-
-#include "params.F90"
-#include "timestep_cntrl.F90"
-#include "wrap.F90"
-
-#include "grid_functions.F90"
-#include "grid.F90"
-#include "ref_params.F90"
-#include "damping.F90"
-
-#include "solver_mods.F90"
-
-#include "fields.F90"
-#include "held_suarz.F90"
-#include "nc_files.F90"
-#include "diagnostics.F90"
-
-#include "nn_module.F90"
-
-#include "timer.F90"
-
 program model_cntrl
+use module_control
+use module_array_def
+use module_solver_config
+use neural_network
+use physical_constants
+use non_dim_scalings
+use idealised
+use time_constants
+use params
+use timestep_control
+use swap_halos
+use grid_options
+use grid
+use reference_profs
+use damping
+use solver_params
+use vert_matrix
+use primary_fields
+use depart_pnts
+use sources
+use phys_forcing
+use Held_Suarez
+use nc_files
+use diagnostics
 use nn_mod
 use wallclock_timer
 implicit none
@@ -50,6 +43,7 @@ call output_timer()
 end program model_cntrl
 
 subroutine model
+use module_control
 use idealised, only : initial_opt, held_suarez_sim
 use held_suarez
 use nc_files
@@ -63,9 +57,10 @@ integer                  :: out_loop
 integer                  :: cnt
 integer                  :: day_count
 integer                  :: file_count
-real,  dimension(HDIMS)  :: diag
+! initialise diagnostic 
+real,  dimension(i_start:i_end, j_start:j_end)  :: diag
 
-if( use_timer ) call timer("Model")
+if( use_timer ) call timer("Full Model")
 
 day_count = 0
 file_count = 0
@@ -104,41 +99,3 @@ if( initial_opt == held_suarez_sim ) call out_hs_diags("HS_diags.nc")
 
 
 end subroutine model
-
-#include "initialise.F90"
-#include "model_step.F90"
-#include "nn_training.F90"
-
-#include "idealised.F90"
-
-#include "calc_etadot_p.F90"
-#include "ref_prof.F90"
-#include "vert_matrix.F90"
-
-#include "dpnts.F90"
-#include "interpolation.F90"
-#include "sl_advection.F90"
-
-#include "sources.F90"
-#include "forcing.F90"
-
-#include "set_geopot.F90"
-#include "press_grad.F90"
-#include "divergence.F90"
-
-#include "solver_rhs.F90"
-#include "update_fields.F90"
-#include "solver.F90"
-
-#include "linear_solvers.F90"
-#include "laplacian.F90"
-#include "matrix.F90"
-#include "global_sums.F90"
-
-#include "check_stability.F90"
-#include "convect.F90"
-#include "polar_cap.F90"
-
-#include "nn_forcing.F90"
-
-#include "tracer.F90"

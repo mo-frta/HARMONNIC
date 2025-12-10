@@ -24,15 +24,15 @@ do j = 1, jw
 end subroutine lap_polar_blend
 
 
-subroutine fix_poles(T,N)
+subroutine fix_poles(T, N)
 use params
 use physical_constants, only: pi
-use grid,              only : cos_lambda, sin_lambda, dlambda, dphi
-use solver_params,     only : blend_width
+use grid
+use solver_params, only: blend_width
 use swap_halos
 implicit none
 integer                     :: N
-real, dimension(HDIMS,N)    :: T
+real, dimension(i_start:i_end, j_start:j_end, N)    :: T
 integer                     :: i, j, k, jj, jw
 real                        :: T_np, T_sp
 real                        :: A_np, A_sp, B_np, B_sp

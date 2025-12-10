@@ -1,12 +1,12 @@
-
-   subroutine initialise_model()
+subroutine initialise_model()
+   use module_control, only: RESTART_FILE
    use params
    use timestep_control
    use grid
    use damping
    use held_suarez
    use diagnostics
-   use idealised, only : restart_dump, initial_opt
+   use idealised
    use nn_mod
    use nc_files
    implicit none

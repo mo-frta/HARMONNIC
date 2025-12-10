@@ -2,10 +2,10 @@ subroutine linear_interp(q_in, q_out, N, id,jd,kd, sx, sy, sz)
 use params
 implicit none
 integer                         :: N
-real,    dimension(HDIMS,N)     :: q_in
-real,    dimension(HDIMS,N)     :: q_out
-real,    dimension(DIM2D,N)     :: sx, sy, sz
-integer, dimension(DIM2D,N)     :: id, jd, kd
+real,    dimension(i_start:i_end, j_start:j_end, N)     :: q_in
+real,    dimension(i_start:i_end, j_start:j_end, N)     :: q_out
+real,    dimension(N_lambda, N_phi, N)     :: sx, sy, sz
+integer, dimension(N_lambda, N_phi, N)     :: id, jd, kd
 real,    dimension(2,2)         :: z_int
 real,    dimension(2)           :: x_int
 integer                         :: i, j, k
@@ -56,10 +56,10 @@ subroutine cubic_interp(q_in, q_out, N, id,jd,kd, sx, sy, sz)
 use params
 implicit none
 integer                         :: N
-real,    dimension(HDIMS,N)     :: q_in
-real,    dimension(HDIMS,N)     :: q_out
-real,    dimension(DIM2D,N)     :: sx, sy, sz
-integer, dimension(DIM2D,N)     :: id, jd, kd
+real,    dimension(i_start:i_end, j_start:j_end, N)     :: q_in
+real,    dimension(i_start:i_end, j_start:j_end, N)     :: q_out
+real,    dimension(N_lambda, N_phi, N)     :: sx, sy, sz
+integer, dimension(N_lambda, N_phi, N)     :: id, jd, kd
 
 real,   dimension(-1:2,-1:2)   :: z_int
 real,   dimension(-1:2)        :: x_int

@@ -1,5 +1,6 @@
 subroutine train_model()
 use nn_mod
+use module_control, only: NN_FILE_PATH
 implicit none
 integer                        :: sample, epoch, dat_samp
 integer, allocatable           :: data_list(:)
@@ -69,12 +70,12 @@ total_error = total_error/error_norm
 print*,"Total Error is ", epoch, total_error, grad_err
 
    if( save_frequency > 0 .and. mod(epoch,save_frequency) == 0 ) then
-      call write_network(nnet, NN_FILE, overwrite=.true.)
+      call write_network(nnet, NN_FILE_PATH, overwrite=.true.)
       endif
 
    enddo
 
-call write_network(nnet, NN_FILE, overwrite=.true.)
+call write_network(nnet, NN_FILE_PATH, overwrite=.true.)
 
 contains
    subroutine rand_grid_pnts()

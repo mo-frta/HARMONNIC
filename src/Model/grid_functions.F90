@@ -1,4 +1,5 @@
 module grid_options
+   use module_control, only: STRETCH_GRID_OPTION, VERT_LEV_FILE
    integer, parameter :: read_grid_file    = 0
    integer, parameter :: uniform_grid      = 1
    integer, parameter :: exponential_grid  = 2

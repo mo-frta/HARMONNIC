@@ -5,6 +5,7 @@ use physical_constants, only : kappa, R_dry
 use primary_fields,     only : Temp
 use grid,               only : mh3_w, h3_w, h3_p, deta, w_eta_levs
 use reference_profs
+use module_control, only: REF_TEMP_FILE
 implicit none
 integer                      :: i, j, k
 real                         :: sc, dz2

@@ -134,7 +134,7 @@ contains
 
    if( allocated(tracers) ) deallocate(tracers)
 
-   if( num_tracers > 0 ) allocate(tracers(HDIMS,N_levels,num_tracers))
+   if( num_tracers > 0 ) allocate(tracers(i_start:i_end, j_start:j_end, N_levels, num_tracers))
 
 ! Check precision model is running in
 
@@ -208,8 +208,8 @@ contains
    implicit none
    integer, intent(in)                        :: N
    integer, intent(in)                        :: ncid, varid
-   real,    dimension(HDIMS,N), intent(in)    :: fld
-   real,    dimension(DIM2D,N)                :: fld_out
+   real,    dimension(i_start:i_end, j_start:j_end, N), intent(in)    :: fld
+   real,    dimension(N_lambda, N_phi, N)                :: fld_out
    integer                                    :: i, j, k, err
 
 !$OMP PARALLEL DO
@@ -230,8 +230,8 @@ contains
    implicit none
    integer, intent(in)                                 :: N
    integer, intent(in)                                 :: ncid, varid
-   real,    dimension(HDIMS,N_levels,N), intent(in)    :: fld
-   real,    dimension(DIM2D,N_levels,N)                :: fld_out
+   real,    dimension(i_start:i_end, j_start:j_end, N_levels, N), intent(in)    :: fld
+   real,    dimension(N_lambda, N_phi, N_levels, N)                :: fld_out
    integer                                             :: i, j, k, m, err
 
 !$OMP PARALLEL
@@ -258,8 +258,8 @@ contains
    character(len=*),            intent(in)    :: fld_name
    integer, intent(in)                        :: N
    integer, intent(in)                        :: ncid
-   real,    dimension(HDIMS,N), intent(out)   :: fld
-   real,    dimension(DIM2D,N)                :: fld_in
+   real,    dimension(i_start:i_end, j_start:j_end, N), intent(out)   :: fld
+   real,    dimension(N_lambda, N_phi, N)                :: fld_in
    integer                                    :: varid
    integer                                    :: i, j, k, err
 
@@ -288,8 +288,8 @@ contains
    character(len=*),                     intent(in)    :: fld_name
    integer, intent(in)                                 :: N
    integer, intent(in)                                 :: ncid
-   real,    dimension(HDIMS,N_levels,N), intent(out)   :: fld
-   real,    dimension(DIM2D,N_levels,N)                :: fld_in
+   real,    dimension(i_start:i_end, j_start:j_end, N_levels, N), intent(out)   :: fld
+   real,    dimension(N_lambda, N_phi, N_levels, N)                :: fld_in
    integer                                             :: varid
    integer                                             :: i, j, k, m, err
 
@@ -322,7 +322,7 @@ contains
    integer,          intent(in)           :: N
    character(len=*), intent(in)           :: fnam
    character(len=*), intent(in)           :: dg_lab(N)
-   real,             dimension(DIM2D,N)   :: dgs
+   real,             dimension(N_lambda, N_phi, N)   :: dgs
    integer,          dimension(N)         :: dg_ids
    integer                                :: Lambda_id
    integer                                :: Phi_id
@@ -330,7 +330,7 @@ contains
    integer                                :: nc_err, var_type
    integer                                :: k, nc_id
    real                                   :: float_size
-   real,             dimension(DIM2D)     :: dg_out
+   real,             dimension(N_lambda, N_phi)     :: dg_out
 
 ! Check precision model is running in
 

@@ -3,9 +3,10 @@ use physical_constants, only : earth_radius, pi
 use primary_fields
 use depart_pnts
 use grid
+use params
 implicit none
 integer,   intent(in)                  :: iteration
-real,      dimension(3,HDIMS,N_levels) :: vel_d
+real,      dimension(3, i_start:i_end, j_start:j_end, N_levels) :: vel_d
 
 REAL :: M_11, M_12, q_33, gam
 
@@ -196,8 +197,9 @@ end subroutine calc_wghts
 subroutine lin_interp_winds(vel)
 use primary_fields, only : u_adv
 use depart_pnts
+use params, only: i_start, i_end, j_start, j_end, N_levels
 implicit none
-real,      dimension(3,HDIMS,N_levels) :: vel
+real,      dimension(3, i_start:i_end, j_start:j_end, N_levels) :: vel
 real,      dimension(3,2,2)            :: z_int
 real,      dimension(3,2)              :: x_int
 integer                                :: i, j, k

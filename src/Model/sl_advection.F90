@@ -16,9 +16,9 @@ if( use_timer ) call timer("advection")
 
 call departure_points(step)
 
-call UADVECT(R_u,R_u_d, N_levels, i_d,j_d,k_d, s_x,s_y,s_z)
-call UADVECT(R_v,R_v_d, N_levels, i_d,j_d,k_d, s_x,s_y,s_z)
-call LADVECT(R_L,R_L_d, N_levels, i_d,j_d,k_d, s_x,s_y,s_z)
+call cubic_interp(R_u,R_u_d, N_levels, i_d,j_d,k_d, s_x,s_y,s_z)
+call cubic_interp(R_v,R_v_d, N_levels, i_d,j_d,k_d, s_x,s_y,s_z)
+call cubic_interp(R_L,R_L_d, N_levels, i_d,j_d,k_d, s_x,s_y,s_z)
 
 if( step == 2 .and. num_tracers > 0 ) then
    call advect_tracers(tracers, num_tracers)
@@ -112,18 +112,19 @@ do j = 1, N_phi
 
 call calc_wghts(N_levels+1, 0.0, dpx,dpy,dpz, idt,jdt,kdt, swx,swy,swz)
 
-call TADVECT(R_t,R_t_d, N_levels+1, idt,jdt,kdt, swx,swy,swz)
+call cubic_interp(R_t,R_t_d, N_levels+1, idt,jdt,kdt, swx,swy,swz)
 
 end subroutine advect_temp
 
 
 subroutine advect_tracers(tr, N)
+use params
 use depart_pnts
 use swap_halos
 implicit none
 integer                                :: N
-real,    dimension(HDIMS,N_levels,N)   :: tr
-real,    dimension(HDIMS,N_levels)     :: R_tr_d
+real,    dimension(i_start:i_end, j_start:j_end, N_levels, N)   :: tr
+real,    dimension(i_start:i_end, j_start:j_end, N_levels)     :: R_tr_d
 integer                                :: i_s, j_s, k_s
 integer                                :: i, j, k, m
 
@@ -132,7 +133,7 @@ j_s = j_start
 k_s = 1
 
 do m = 1, N
-   call TRADVECT(tr(i_s,j_s,k_s,m),R_tr_d, N_levels,                           &
+   call cubic_interp(tr(i_s,j_s,k_s,m),R_tr_d, N_levels,                           &
                     i_d,j_d,k_d, s_x,s_y,s_z)
 
 !$OMP PARALLEL DO

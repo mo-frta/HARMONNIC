@@ -14,7 +14,7 @@ module Held_Suarez
    real, parameter                    :: T_max        = 315.0
 
    real, dimension(YDIMS)             :: sin2, cos2, cos4
-   real, dimension(HDIMS)             :: T_surf
+   real, dimension(i_start:i_end, j_start:j_end)             :: T_surf
 
    real, dimension(N_phi,N_levels)    :: u_av, v_av, T_av
    real, dimension(N_phi,N_levels)    :: uu_av, uv_av, vv_av

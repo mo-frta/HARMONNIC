@@ -7,12 +7,13 @@ use sources, only: R_L
 use reference_profs, only : T_ref, T_ref_p
 use phys_forcing
 use swap_halos
+use idealised, only : initial_opt, held_suarez_sim
 implicit none
 real,     parameter                    :: conv_scale = 1.0/(3.0*3600.0)
-real,     dimension(HDIMS,N_levels)    :: R_u, R_v
-real,     dimension(HDIMS,0:N_levels)  :: R_t
-real,     dimension(HDIMS,N_levels)    :: divu
-real,     dimension(HDIMS,0:N_levels)  :: T_tmp
+real,     dimension(i_start:i_end, j_start:j_end, N_levels)    :: R_u, R_v
+real,     dimension(i_start:i_end, j_start:j_end, 0:N_levels)  :: R_t
+real,     dimension(i_start:i_end, j_start:j_end, N_levels)    :: divu
+real,     dimension(i_start:i_end, j_start:j_end, 0:N_levels)  :: T_tmp
 real                                   :: a_dt
 integer                                :: Iu
 real                                   :: rdx, rdy, rdz, d_px, d_py

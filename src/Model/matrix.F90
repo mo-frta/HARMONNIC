@@ -4,8 +4,8 @@ use vert_matrix, only: a, b, c, mu_t
 use grid,        only: cos2_phi
 use swap_halos
 implicit none
-real,    dimension(PDIMS)       :: Ax, x
-real, dimension(HDIMS,N_levels) :: lap_H
+real,    dimension(i_start:i_end, j_start:j_end, 0:N_levels+1)       :: Ax, x
+real, dimension(i_start:i_end, j_start:j_end, N_levels) :: lap_H
 integer                         :: i, j, k
 
 call wrap(x, N_levels+2)
@@ -50,8 +50,8 @@ subroutine precon(Mx,x)
 use params
 use grid, only : sec2_phi
 implicit none
-real,    dimension(PDIMS)  :: Mx, x
-real,    dimension(PDIMS)  :: Ax
+real,    dimension(i_start:i_end, j_start:j_end, 0:N_levels+1)  :: Mx, x
+real,    dimension(i_start:i_end, j_start:j_end, 0:N_levels+1)  :: Ax
 integer                    :: i, j, k
 integer                    :: it
 

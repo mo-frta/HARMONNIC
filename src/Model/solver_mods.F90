@@ -1,12 +1,16 @@
 module solver_params
    use params,    only : N_phi
-   integer, parameter :: Max_its    = MAX_ITS
-   real,    parameter :: solver_tol = SOLVER_TOL
+   use module_solver_config, only: solver_max_its => MAX_ITS, &
+                                     solver_tolerance => SOLVER_TOL, &
+                                     solver_gcr_restart => GCR_RESTART, &
+                                     solver_bicg_iters => BICG_ITS
+   integer, parameter :: Max_its    = solver_max_its
+   real,    parameter :: solver_tol = solver_tolerance
    real,    parameter :: small_p    = 1.0-12
    real,    parameter :: hm_tol     = 1.0e-6
 
-   integer, parameter :: gcr_k      = GCR_RESTART
-   integer, parameter :: bicg_its   = BICG_ITS
+   integer, parameter :: gcr_k      = solver_gcr_restart
+   integer, parameter :: bicg_its   = solver_bicg_iters
 
    real,    parameter        :: lap_min     = 1.0e-4
    real,    parameter        :: lap_max     = 0.1
