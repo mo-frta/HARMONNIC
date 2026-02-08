@@ -24,11 +24,19 @@ real                                   :: u2y, v2y, u4y, v4y
 real                                   :: T2x, T2y, T4x, T4y, T2xy
 integer                                :: i, j, k, l
 
+! FORENSIC DEBUG
+print*,"=== RHS_SOURCES: Iu=",Iu,"==="
+print*,"  v(1,1,1) input =",v(1,1,1)
+
 rdx = 0.5*a_dt/dlambda
 rdy = 0.5*a_dt/dphi
 rdz = 0.5*a_dt/deta
 
 call grad_full(P_lambda, P_phi, Iu)
+
+! FORENSIC DEBUG: Pressure gradient
+print*,"  P_phi(1,1,1) =",P_phi(1,1,1)
+
 call div_u(u,v, etadot, divu)
 call fix_poles(divu, N_levels)
 
@@ -138,9 +146,22 @@ do k = 1, N_levels
 
          R_u(i,j,k) = R_u(i,j,k) + a_dt*f_cor(i,j)*v(i,j,k)
          R_v(i,j,k) = R_v(i,j,k) - a_dt*f_cor(i,j)*u(i,j,k)
+         
+         ! FORENSIC DEBUG: After Coriolis
+         if (i==1 .and. j==1 .and. k==1) then
+            print*,"  f_cor(1,1) =",f_cor(1,1)
+            print*,"  Coriolis: -a_dt*f_cor*u =",-a_dt*f_cor(1,1)*u(1,1,1)
+            print*,"  R_v(1,1,1) after Coriolis =",R_v(1,1,1)
+         endif
 
          R_u(i,j,k) = R_u(i,j,k) - a_dt*P_lambda(i,j,k)
          R_v(i,j,k) = R_v(i,j,k) - a_dt*P_phi(i,j,k)
+         
+         ! FORENSIC DEBUG: After pressure gradient
+         if (i==1 .and. j==1 .and. k==1) then
+            print*,"  P_grad: -a_dt*P_phi =",-a_dt*P_phi(1,1,1)
+            print*,"  R_v(1,1,1) after P_grad =",R_v(1,1,1)
+         endif
 
 ! These act add the gridscale so don't need to be scaled
 
@@ -197,6 +218,47 @@ do k = 1, N_levels
 
          R_t(i,j,k) = R_t(i,j,k) + a_dt*conv_scale*S_T_conv(i,j,k)
 
+         ! Diagnostics at test point
+         if (i==19 .and. j==10 .and. k==6) then
+            write(*,'(A)') '========== FORTRAN DIAGNOSTICS =========='
+            write(*,'(A,I3,A,I3,A,I3)') 'Point: [', i, ',', j, ',', k, ']'
+            
+            ! Initial state
+            write(*,'(A)') '--- Initial State ---'
+            write(*,'(A,ES25.15)') 'u     = ', u(i,j,k)
+            write(*,'(A,ES25.15)') 'v     = ', v(i,j,k)
+            write(*,'(A,ES25.15)') 'T     = ', Temp(i,j,k)
+            
+            ! Coriolis
+            write(*,'(A)') '--- Coriolis ---'
+            write(*,'(A,ES25.15)') 'f_cor = ', f_cor(i,j)
+            write(*,'(A,ES25.15)') 'Cor_u = ', a_dt*f_cor(i,j)*v(i,j,k)
+            write(*,'(A,ES25.15)') 'Cor_v = ', -a_dt*f_cor(i,j)*u(i,j,k)
+            
+            ! Pressure gradient
+            write(*,'(A)') '--- Pressure Gradient ---'
+            write(*,'(A,ES25.15)') 'P_lam = ', P_lambda(i,j,k)
+            write(*,'(A,ES25.15)') 'P_phi = ', P_phi(i,j,k)
+            write(*,'(A,ES25.15)') 'PG_u  = ', -a_dt*Temp(i,j,k)*P_lambda(i,j,k)
+            write(*,'(A,ES25.15)') 'PG_v  = ', -a_dt*Temp(i,j,k)*P_phi(i,j,k)
+            
+            ! Diffusion
+            write(*,'(A)') '--- Diffusion ---'
+            write(*,'(A,ES25.15)') 'Div u = ', divu(i,j,k)
+            write(*,'(A,ES25.15)') 'Lap_u = ', u2x + u2y
+            write(*,'(A,ES25.15)') 'Bih_u = ', u4x + u4y + 2.0*u2xy
+            write(*,'(A,ES25.15)') 'Diff_u= ', a_dt*diff2*(u2x+u2y) - a_dt*diff4*(u4x+u4y+2.0*u2xy)
+            write(*,'(A,ES25.15)') 'Diff_v= ', a_dt*diff2*(v2x+v2y) - a_dt*diff4*(v4x+v4y+2.0*v2xy)
+            
+            ! Final RHS
+            write(*,'(A)') '--- RHS Total ---'
+            write(*,'(A,ES25.15)') 'R_u   = ', R_u(i,j,k)
+            write(*,'(A,ES25.15)') 'R_v   = ', R_v(i,j,k)
+            write(*,'(A,ES25.15)') 'R_t   = ', R_t(i,j,k)
+            write(*,'(A,ES25.15)') 'R_L   = ', R_L(i,j,k)
+            write(*,'(A)') '========================================='
+         endif
+
          enddo
       enddo
    enddo
@@ -233,5 +295,4 @@ do k = 0, N_levels
 !$OMP END PARALLEL
 
 if( Iu == 1 ) call wrap(R_u, R_v, R_t)
-
 end subroutine rhs_sources

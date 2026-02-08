@@ -44,6 +44,21 @@ alf = rotation_angle *pi/180.0
 Salf = sin(alf)
 Calf = cos(alf)
 
+print *, "INIT_DEBUG: rotation_angle =", rotation_angle
+print *, "INIT_DEBUG: alf =", alf
+print *, "INIT_DEBUG: Salf =", Salf, " Calf =", Calf
+print *, "INIT_DEBUG: u_0 =", u_0, " T_0 =", T_0
+print *, "INIT_DEBUG: vel_scale =", vel_scale
+print *, "INIT_DEBUG: Temp_scale =", Temp_scale
+print *, "INIT_DEBUG: N_lambda =", N_lambda, " N_phi =", N_phi, " N_levels =", N_levels
+
+! Debug: print phi grid
+do j = 1, N_phi
+   if (abs(sin_phi(j) - 0.087) < 0.01) then
+      print *, "INIT_DEBUG: j =", j, " phi =", phi(j), " sin_phi =", sin_phi(j)
+   endif
+enddo
+
 Lapse = L_0*R_dry/g
 
 ! Surface pressure
@@ -74,6 +89,15 @@ do j = 1, N_phi
       Temp(i,j,0) = T_mean + ut*( T_a + T_b )
 
       z_surf(i,j) = us*( 0.5*T_a + T_b ) / p_scale
+      
+      if (i == 1 .and. j == 1) then
+         print *, "INIT_DEBUG surface (1,1):"
+         print *, "  T_mean =", T_mean
+         print *, "  ut =", ut
+         print *, "  T_a =", T_a
+         print *, "  T_b =", T_b
+         print *, "  Temp(1,1,0) =", Temp(1,1,0)
+      endif
 
       enddo
    enddo
@@ -88,6 +112,10 @@ do k = 1, N_levels
    eta_v  = 0.5*pi*( sigma_levs(k) - eta_0 )
    u_s    = 4.0*uo*cos(eta_v)**1.5
    ut     = ut / temp_scale
+   
+   if (k == 6) then
+      print *, "INIT_DEBUG k=6: eta_v =", eta_v, " u_s =", u_s
+   endif
 
    T_mean = (T_0/temp_scale)*w_sigma_levs(k)**Lapse
    if( w_sigma_levs(k) < eta_t ) then
@@ -108,6 +136,13 @@ do k = 1, N_levels
 
          up = u_s*C_p*S_p*S_p + up/vel_scale   ! u/cos(phi)
          vp = 0.0
+         
+         if (k == 6 .and. i == 19 .and. j == 10) then
+            print *, "INIT_DEBUG [19,10,6]: lambda =", cos_lambda(i), sin_lambda(i)
+            print *, "INIT_DEBUG [19,10,6]: phi =", cos_phi(j), sin_phi(j)
+            print *, "INIT_DEBUG [19,10,6]: S_p =", S_p, " C_p =", C_p
+            print *, "INIT_DEBUG [19,10,6]: up (rotated) =", up
+         endif
 
          R_11 = Calf*cos_phi(j) + Salf*sin_lambda(i)*sin_phi(j)
          R_12 =-Salf*cos_lambda(i)

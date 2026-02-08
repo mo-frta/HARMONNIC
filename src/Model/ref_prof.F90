@@ -47,7 +47,13 @@ do k = 1, N_levels-1
 gma_str(0) = kappa*mh3_w(0)*T_ref(0) + 2.0*( T_ref_p(1) - T_ref(0) )/deta
 gma_str(k) = kappa*mh3_w(k)*T_ref(k) + 2.0*( T_ref(k)   - T_ref_p(k) )/deta
 
+print *, '=== FORTRAN K_w COMPUTATION TRACE ==='
+print *, 'Before alf_dt scaling: gma_str(0) =', gma_str(0), ' gma_str(1) =', gma_str(1)
+print *, '  alf_dt =', alf_dt
+
 gma_str    = gma_str * alf_dt
+
+print *, 'After alf_dt scaling: gma_str(0) =', gma_str(0), ' gma_str(1) =', gma_str(1)
 
 mu_s = 1.0/(alf_dt*T_ref(0))
 mu_t = sigma_top*mu_s
@@ -55,6 +61,9 @@ mu_t = sigma_top*mu_s
 do k = 0, N_levels
    K_w(k) = h3_w(k)/(mh3_w(k)*gma_str(k))
    enddo
+
+print *, 'K_w(0) =', K_w(0), ' K_w(1) =', K_w(1)
+print *, ''
 
 call calc_matrix()
 

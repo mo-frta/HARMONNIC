@@ -8,10 +8,20 @@ real,    dimension(i_start:i_end, j_start:j_end, 0:N_levels+1)       :: Ax, x
 real, dimension(i_start:i_end, j_start:j_end, N_levels) :: lap_H
 integer                         :: i, j, k
 
+! DEBUG: Input to calc_Ax
+print*,'=== FORTRAN calc_Ax: Input ==='
+print '(A,3(ES13.6,A))', '  x(1,1,0:3) = ', x(1,1,0), ', ', x(1,1,1), ', ', x(1,1,2)
+print '(A,2(ES13.6))', '  x range: ', minval(x), maxval(x)
+print*,''
 call wrap(x, N_levels+2)
 
 call laplace(x,lap_H)
 
+! DEBUG: After laplace call
+print*,'=== FORTRAN calc_Ax: After laplace ==='
+print '(A,3(ES13.6,A))', '  lap_H(1,1,1:3) = ', lap_H(1,1,1), ', ', lap_H(1,1,2), ', ', lap_H(1,1,3)
+print '(A,2(ES13.6))', '  lap_H range: ', minval(lap_H), maxval(lap_H)
+print*,''
 ! Calculate Ax in the interior
 
 !$OMP PARALLEL
@@ -43,6 +53,14 @@ do j = 1, N_phi
    enddo
 !$OMP END DO
 !$OMP END PARALLEL
+
+! DEBUG: Final result
+print*,'=== FORTRAN calc_Ax: Final Result ==='
+print '(A,3(ES13.6,A))', '  Ax(1,1,0:3) = ', Ax(1,1,0), ', ', Ax(1,1,1), ', ', Ax(1,1,2)
+print '(A,2(ES13.6))', '  Ax range: ', minval(Ax), maxval(Ax)
+print '(A,ES13.6)', '  alf_dt = ', alf_dt
+print '(A,ES13.6)', '  b(1) = ', b(1)
+print*,''
 
 end subroutine calc_Ax
 

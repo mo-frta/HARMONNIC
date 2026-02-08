@@ -61,6 +61,18 @@ output_dump = .false.
 
 call initialise_model()
 
+! DEBUG: Print initial state right after initialization, before any timestepping
+print*,"============================================"
+print*,"FORTRAN_DEBUG: INITIAL STATE (before any timestepping)"
+print*,"  u(1,1,1)=",u(1,1,1)," v(1,1,1)=",v(1,1,1)
+print*,"  Temp(1,1,1)=",Temp(1,1,1)," P(1,1,1)=",P(1,1,1)
+print*,"  log_ps(1,1)=",log_ps(1,1)
+print*,"  u range:",minval(u),maxval(u)
+print*,"  v range:",minval(v),maxval(v)
+print*,"  Temp range:",minval(Temp),maxval(Temp)
+print*,"  P range:",minval(P),maxval(P)
+print*,"============================================"
+
 call_to_physics = 1  ! For the training data we want to
                      ! call the physics every time step
 

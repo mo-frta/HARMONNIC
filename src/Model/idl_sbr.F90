@@ -7,6 +7,8 @@ use physical_constants
 use grid
 use primary_fields
 use swap_halos
+use params, only: dt, alpha, beta, alf_dt, bet_dt, dt_scaled
+use non_dim_scalings, only: time_scale
 implicit none
 real                         :: uo, up, vp
 real                         :: alf, Salf, Calf
@@ -14,11 +16,36 @@ real                         :: S_p, C_p, R_11, R_12, R_21, R_22
 real                         :: pg, ut, z, To
 integer                      :: i, j, k
 
-uo  = 2.0*pi*earth_radius/(12.0*secs_per_day)
-uo  = 20.0 / vel_scale
+print *, "=== CALLING idl_sbr with u0=1.0 m/s ==="
+print *, ""
+print *, "=== FORTRAN Time Scaling Parameters ==="
+print *, "dt =", dt, " s"
+print *, "Time_scale =", time_scale, " s"
+print *, "dt_scaled = dt/Time_scale =", dt_scaled
+print *, "alpha =", alpha
+print *, "beta =", beta
+print *, "alf_dt = alpha*dt_scaled =", alf_dt
+print *, "bet_dt = beta*dt_scaled =", bet_dt
+print *, "alpha*dt (dimensional) =", alpha*dt, " s"
+print *, "=========================================="
+print *, ""
+
+! Set reference velocity u0
+! Standard value: u0 = 2*pi*earth_radius/(12 days) ≈ 38.6 m/s
+! For testing: u0 = 0 m/s (for validation), 1 m/s, 10 m/s, 40 m/s, etc.
+uo  = 40.0 / vel_scale  ! 40 m/s for wind test
 To  = T_init / Temp_scale
 
 pg  = (Rossby + uo)*uo/(2.0*To)
+
+print *, "=== idl_sbr parameters ==="
+print *, "u0 = 40.0 m/s"
+print *, "vel_scale =", vel_scale
+print *, "uo = u0/vel_scale =", uo
+print *, "To =", To
+print *, "Rossby =", Rossby
+print *, "pg = (Rossby+uo)*uo/(2*To) =", pg
+print *, "=========================="
 
 alf = rotation_angle *pi/180.0
 
@@ -36,6 +63,19 @@ do j = 1, N_phi
 
       ps(i,j)      = p_init*exp(pg*ut - z)/p_zero
       log_ps(i,j)  = log(ps(i,j))
+      
+      ! Debug output for first point
+      if (i == 1 .and. j == 1) then
+         print *, "=== log_ps at (1,1) ==="
+         print *, "sin_lambda(1) =", sin_lambda(1)
+         print *, "cos_phi(1) =", cos_phi(1)
+         print *, "sin_phi(1) =", sin_phi(1)
+         print *, "ut =", ut
+         print *, "z =", z
+         print *, "ps(1,1) =", ps(1,1)
+         print *, "log_ps(1,1) =", log_ps(1,1)
+         print *, "========================"
+      endif
 
       Temp(i,j,0)   = To
       etadot(i,j,0) = 0.0
@@ -75,6 +115,18 @@ call wrap(Temp, N_levels+1)
 call wrap(log_ps)
 
 call geoht_init()
+
+! === DIAGNOSTIC OUTPUT FOR COMPARISON ===
+print *, ''
+print *, '=== FORTRAN INITIAL STATE ==='
+print *, 'Grid: N_lambda=', N_lambda, ' N_phi=', N_phi, ' N_levels=', N_levels
+print *, 'dt=', dt, ' vel_scale=', vel_scale, ' Temp_scale=', Temp_scale
+print *, ''
+print *, 'u range: [', minval(u), ',', maxval(u), ']'
+print *, 'v range: [', minval(v), ',', maxval(v), ']'
+print *, 'Temp range: [', minval(Temp), ',', maxval(Temp), ']'
+print *, 'log_ps range: [', minval(log_ps), ',', maxval(log_ps), ']'
+print *, ''
 
 end subroutine idl_sbr
 

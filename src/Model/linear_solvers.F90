@@ -2,6 +2,7 @@ subroutine bicgstab(x,b)
 use params
 use solver_params
 use swap_halos
+use timestep_control, only: global_timestep
 implicit none
 real,    dimension(i_start:i_end, j_start:j_end, 0:N_levels+1)  :: x, b
 real,    dimension(i_start:i_end, j_start:j_end, 0:N_levels+1)  :: r, cr
@@ -13,6 +14,16 @@ real                       :: err, init_err
 integer                    :: i, j, k, it
 
 real,    external          :: inner_prod, gmres1_coef
+
+! DEBUG: Print initial state with FULL VERTICAL COLUMN at (i=1, j=1)
+print*,'=== FORTRAN BICGSTAB: Timestep',global_timestep,' Initial state ==='
+print*,'Full vertical column at (i=1, j=1) - Fortran indexing'
+print*,'k    : b(1,1,k)         x_init(1,1,k)     r(1,1,k)'
+print*,'--------------------------------------------------'
+do k = 0, N_levels+1
+   print '(I2,A,ES16.10,A,ES16.10)', k, '   : ', b(1,1,k), '  ', x(1,1,k)
+end do
+print*,'--------------------------------------------------'
 
 call calc_Ax(cr,x)
 
@@ -32,6 +43,15 @@ do k = 0, N_levels+1
 !$OMP END PARALLEL DO
 
 init_err = max(1.0e-20, sqrt(rho))
+
+! Print residual column
+print*,'Residual r(1,1,k) after initial Ax computation:'
+do k = 0, N_levels+1
+   print '(I2,A,ES16.10)', k, '   : ', r(1,1,k)
+end do
+print*,'--------------------------------------------------'
+print '(A,ES13.6,A,ES13.6)', '  init_err = ', init_err, ', rho = ', rho
+print*,''
 
 alf = 1.0
 omg = 1.0
@@ -114,6 +134,12 @@ do it = 1, max_its
 ! Check residual for convergence
 
    err = sqrt(err)/init_err
+   
+   ! DEBUG: Print iteration details
+   print '(A,I3,A,5(A,ES13.6))', 'FORTRAN BICGSTAB iter ', it, ':', &
+        ' bet=', bet, ' alf=', alf, ' omg=', omg, ' rho=', rho, ' rel_err=', err
+   print '(A,3(ES13.6,A))', '  x(1,1,0:3) = ', x(1,1,0), ', ', x(1,1,1), ', ', x(1,1,2)
+   print '(A,3(ES13.6,A))', '  r(1,1,0:3) = ', r(1,1,0), ', ', r(1,1,1), ', ', r(1,1,2)
 
    if( err < solver_tol ) exit
 
@@ -123,6 +149,20 @@ if( it >= max_its ) then
    print*,'Convergence failure with error ',err, init_err
    stop
    endif
+
+! DEBUG: Print final state
+print*,'=== FORTRAN BICGSTAB: Timestep',global_timestep,' Final state ==='
+print '(A,I3,A,ES13.6)', 'Iterations: ', it, ', Final rel_err: ', err
+print*,''
+print*,'Final solution x (P_solution) - Full vertical column at (1,1):'
+print*,'k    : x(1,1,k)'
+print*,'--------------------------------------------------'
+do k = 0, N_levels+1
+   print '(I2,A,ES16.10)', k, '   : ', x(1,1,k)
+end do
+print*,'--------------------------------------------------'
+print '(A,ES16.10,A,ES16.10,A)', 'x range: [', minval(x), ', ', maxval(x), ']'
+print*,''
 
 print*,"Solver ", it, err, init_err
 

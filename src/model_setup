@@ -1,17 +1,17 @@
 use autodiff          false
-number points lambda  180
-number points phi     90
-number levels         40
+number points lambda  72
+number points phi     36
+number levels         10
 
 time period           1hour
-steps per period      2
+steps per period      3
 physics period        1day
-physics frequency     4
+physics frequency     1
 
-run period            1day
-run length            10
+run period            1hour
+run length            1
 
-linear solver         bicgstab
+linear solver         krylov
 
 number tracers        3
 
@@ -23,8 +23,12 @@ advect tracer         cubic
 grid                  constant
 
 reference profile     isothermal
-reference temperature 240.0
+reference temperature 288.0
 use physics           None
 use orography         None
 
 initial               baroclinic_wave
+
+alpha                 0.5
+diff2                 0.01
+diff4                 0.001

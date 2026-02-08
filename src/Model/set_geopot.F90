@@ -10,6 +10,16 @@
 
    dz     = 0.5*mh3_w(0)*deta
    dT_ref = T_ref_p(1) - T_ref(0)
+   
+   print *, '=== geoht_init DIAGNOSTICS ==='
+   print *, 'z_surf(1,1) = ', z_surf(1,1)
+   print *, 'T_ref(0) = ', T_ref(0)
+   print *, 'log_ps(1,1) = ', log_ps(1,1)
+   print *, 'Temp(1,1,0) = ', Temp(1,1,0)
+   print *, 'dz = ', dz
+   print *, 'dT_ref = ', dT_ref
+   print *, 'mh3_w(0) = ', mh3_w(0)
+   print *, 'deta = ', deta
 
    do j = 1, N_phi
       do i = 1, N_lambda
@@ -19,6 +29,10 @@
 
          enddo
       enddo
+      
+   print *, 'P(1,1,0) = ', P(1,1,0)
+   print *, 'P(1,1,1) = ', P(1,1,1)
+   print *, '==============================='
 
 ! levesl 2 to N_levels - full levels
 

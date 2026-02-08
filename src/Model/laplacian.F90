@@ -18,6 +18,11 @@
    real                                :: p_xx_c, p_yy_c
    integer                             :: i, j, k
 
+! DEBUG: Input to laplace
+   print*,'=== FORTRAN laplace: Input ==='
+   print '(A,3(ES13.6,A))', '  P(1,1,0:3) = ', P(1,1,0), ', ', P(1,1,1), ', ', P(1,1,2)
+   print '(A,2(ES13.6))', '  P range: ', minval(P), maxval(P)
+
 !$OMP PARALLEL DO PRIVATE(v_h, rdx,rdy, p_xx_a,p_xx_c, p_yy_a, p_yy_c, &
 !$OMP&                    lap_a,lap_c)
    do k = 1, N_levels
@@ -57,5 +62,11 @@
          enddo
       enddo
 !$OMP END PARALLEL DO
+
+! DEBUG: Output from laplace
+   print*,'=== FORTRAN laplace: Output ==='
+   print '(A,3(ES13.6,A))', '  lap_P(1,1,1:3) = ', lap_P(1,1,1), ', ', lap_P(1,1,2), ', ', lap_P(1,1,3)
+   print '(A,2(ES13.6))', '  lap_P range: ', minval(lap_P), maxval(lap_P)
+   print*,''
 
    end subroutine laplace

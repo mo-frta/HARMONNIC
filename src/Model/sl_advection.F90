@@ -20,6 +20,12 @@ call cubic_interp(R_u,R_u_d, N_levels, i_d,j_d,k_d, s_x,s_y,s_z)
 call cubic_interp(R_v,R_v_d, N_levels, i_d,j_d,k_d, s_x,s_y,s_z)
 call cubic_interp(R_L,R_L_d, N_levels, i_d,j_d,k_d, s_x,s_y,s_z)
 
+! DEBUG: Interpolated source terms before rotation
+print*,"ADVECT_DEBUG: After cubic_interp at (1,1,1):"
+print*,"  R_u_d =",R_u_d(1,1,1)
+print*,"  R_v_d =",R_v_d(1,1,1)
+print*,"  R_L_d =",R_L_d(1,1,1)
+
 if( step == 2 .and. num_tracers > 0 ) then
    call advect_tracers(tracers, num_tracers)
    endif

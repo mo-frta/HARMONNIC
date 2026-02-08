@@ -6,10 +6,16 @@ use idealised
 implicit none
 integer, intent(in) :: init_option
 
+print *, "=== idl_init called with init_option =", init_option
+print *, "solid_body constant =", solid_body
+print *, "baroclinic_wave constant =", baroclinic_wave
+
 select case (init_option)
    case(solid_body)
+      print *, "Calling idl_sbr (solid_body)"
       call idl_sbr()
    case(baroclinic_wave)
+      print *, "Calling idl_baro (baroclinic_wave)"
       call idl_baro()
    case(mountain_wave)
       call idl_sbr()

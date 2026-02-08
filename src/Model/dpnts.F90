@@ -50,6 +50,18 @@ do k = 1, N_levels
    enddo
 !$OMP END PARALLEL DO
 
+! DEBUG: Departure points after predictor
+if( iteration == 1 ) then
+   print*,"--------------------------------------------------------"
+   print*,"ADVECT_DEBUG: Departure points (predictor) at (1,1,1):"
+   print*,"  dpt_lambda =",dpt_lambda(1,1,1)
+   print*,"  dpt_phi =",dpt_phi(1,1,1)
+   print*,"  dpt_eta =",dpt_eta(1,1,1)
+   print*,"Departure point ranges:"
+   print*,"  dpt_lambda: [",minval(dpt_lambda),",",maxval(dpt_lambda),"]"
+   print*,"  dpt_phi: [",minval(dpt_phi),",",maxval(dpt_phi),"]"
+   print*,"  dpt_eta: [",minval(dpt_eta),",",maxval(dpt_eta),"]"
+endif
 
 ! Check departure point is within domain and move it not
 

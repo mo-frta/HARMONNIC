@@ -11,6 +11,10 @@ subroutine initialise_model()
    use nc_files
    implicit none
 
+! Initialize configuration from module_control.F90
+! This MUST come first before any other initialization
+   call set_model_config()
+
 ! levels (sigma) as well as the orography in the
 ! restart dump so need to read that first.
 ! Also grid and reference profile need setting before
@@ -27,6 +31,7 @@ subroutine initialise_model()
          call set_grid()
          call ref_prof()
          call idl_init(initial_opt)
+         call print_initial_state()
          call idl_tracer_init()
       endif
    call etadot_at_p()
@@ -67,3 +72,36 @@ subroutine initialise_model()
    call init_phys_sources()
 
    end subroutine initialise_model
+
+
+subroutine print_initial_state()
+   use params
+   use primary_fields
+   implicit none
+   integer :: i, j, k
+   
+   print *, ""
+   print *, "========================================================"
+   print *, "FORTRAN: Initial State (Timestep 0)"
+   print *, "========================================================"
+   
+   ! Print state at several points
+   print *, "Interior low-lat [1,1,1]:"
+   print *, "  u(1,1,1) =", u(1,1,1)
+   print *, "  v(1,1,1) =", v(1,1,1)
+   print *, "  Temp(1,1,1) =", Temp(1,1,1)
+   print *, "  log_ps(1,1) =", log_ps(1,1)
+   
+   print *, "Interior mid-level [1,1,5]:"
+   print *, "  u(1,1,5) =", u(1,1,5)
+   print *, "  v(1,1,5) =", v(1,1,5)
+   print *, "  Temp(1,1,5) =", Temp(1,1,5)
+   
+   print *, "State ranges:"
+   print *, "  u: [", minval(u), ",", maxval(u), "]"
+   print *, "  v: [", minval(v), ",", maxval(v), "]"
+   print *, "  Temp: [", minval(Temp), ",", maxval(Temp), "]"
+   print *, "  log_ps: [", minval(log_ps), ",", maxval(log_ps), "]"
+   print *, ""
+   
+end subroutine print_initial_state

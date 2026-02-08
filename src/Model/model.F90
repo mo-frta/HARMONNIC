@@ -31,6 +31,13 @@ if( use_timer ) call timer("Full Model")
 
 call initialise_model()
 
+! Write initial conditions to NetCDF for comparison with Python
+! --- DISABLED FOR DEBUGGING --- 
+! call write_nc_dump("fortran_initial.nc")
+
+! DEBUG: Print initial conditions after initialization
+! (Note: detailed field diagnostics are in first step_model call)
+
 if( nn_training ) then
       call train_model()
    else
@@ -71,6 +78,9 @@ do step = 1, number_calls
    print*,"Step ",step
    if( use_slow_physics) call slow_phys_forcing()
 
+   ! Update global timestep counter for diagnostics
+   global_timestep = total_steps + 1
+   
    call step_model()
    total_steps = total_steps + call_to_physics
 

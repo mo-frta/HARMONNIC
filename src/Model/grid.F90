@@ -159,6 +159,7 @@ contains
    h3_w(0)  =-0.5*(4.0*w_sigma_levs(1) - w_sigma_levs(2)                       &
                    - 3.0*w_sigma_levs(0) )/deta
    mh3_w(0) = h3_w(0)/w_sigma_levs(0)
+   print*,'GRID_DEBUG: h3_w(0)=',h3_w(0),' mh3_w(0)=',mh3_w(0),' w_sigma(0)=',w_sigma_levs(0)
 
    do k = 1, N_levels-1
       h3_w(k)  = -(sigma_levs(k+1) - sigma_levs(k))/deta
@@ -168,6 +169,7 @@ contains
    h3_w(k)  = 0.5*(4.0*w_sigma_levs(k-1) - w_sigma_levs(k-2)                   &
                    - 3.0*w_sigma_levs(k) )/deta
    mh3_w(k) = h3_w(k)/w_sigma_levs(k)
+   print*,'GRID_DEBUG: h3_w(N)=',h3_w(k),' mh3_w(N)=',mh3_w(k),' w_sigma(N)=',w_sigma_levs(k)
 
 
    end subroutine make_vert_levels

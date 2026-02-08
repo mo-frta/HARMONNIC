@@ -21,18 +21,47 @@ do k = 2, N_levels-1
 
    k    = N_levels
    dz2  = 1.0/(h3_p(k)*deta*deta)
+   
+   print *, '=== FORTRAN B COEFFICIENT COMPUTATION FOR k=N_levels (k=10) ==='
+   print *, 'Step 1: Compute dz2'
+   print *, '  h3_p(N_levels-1) =', h3_p(N_levels-1), ' h3_p(N_levels) =', h3_p(N_levels)
+   print *, '  deta =', deta
+   print *, '  dz2 = 1/(h3_p(N_levels)*deta*deta) =', dz2
+   print *, 'Step 2: Compute a(N_levels) and c(N_levels)'
+   print *, '  K_w(N_levels-1) =', K_w(N_levels-1), ' K_w(N_levels) =', K_w(N_levels)
+   print *, '  a(N_levels) = K_w(N_levels-1) * dz2 =', K_w(N_levels-1)*dz2
+   print *, '  c(N_levels) = 2.0 * K_w(N_levels) * dz2 =', 2.0*K_w(N_levels)*dz2
+   
    a(k) = K_w(k-1)*dz2
    c(k) = 2.0*K_w(k)*dz2
    b(k) = -( a(k) + c(k) )
+   
+   print *, 'Step 3: Compute b(N_levels) before scaling'
+   print *, '  b(N_levels) = -(a(N_levels) + c(N_levels)) =', b(N_levels)
+   print *, ''
 
 ! Next to the surface
 
    k    = 1
    dz2  = 1.0/(h3_p(k)*deta*deta)
 
+   print *, '=== FORTRAN B COEFFICIENT COMPUTATION FOR k=1 ==='
+   print *, 'Step 1: Compute dz2'
+   print *, '  h3_p(0) =', h3_p(0), ' h3_p(1) =', h3_p(1), ' h3_p(2) =', h3_p(2)
+   print *, '  deta =', deta
+   print *, '  dz2 = 1/(h3_p(1)*deta*deta) =', dz2
+   print *, 'Step 2: Compute a(1) and c(1)'
+   print *, '  K_w(0) =', K_w(0), ' K_w(1) =', K_w(1)
+   print *, '  a(1) = 2.0 * K_w(0) * dz2 =', 2.0*K_w(0)*dz2
+   print *, '  c(1) = K_w(1) * dz2 =', K_w(1)*dz2
+   
    a(k) = 2.0*K_w(k-1)*dz2
    c(k) = K_w(k)*dz2
    b(k) = -( a(k) + c(k) )
+   
+   print *, 'Step 3: Compute b(1) before scaling'
+   print *, '  b(1) = -(a(1) + c(1)) = -(', a(1), '+', c(1), ') =', b(1)
+   print *, ''
 
 ! Boundary conditions
 
@@ -54,11 +83,36 @@ do k = 2, N_levels-1
 
 ! Scale diagonal to unity
 
+   print *, 'Step 4: Scale b to unity (b = 1/b)'
+   print *, '  b(1) before scaling =', b(1)
+   print *, '  b(N_levels) before scaling =', b(N_levels)
+   
    do k = 0, N_levels+1
       b(k) = 1.0/b(k)
       a(k) = a(k)*b(k)
       c(k) = c(k)*b(k)
       enddo
+   
+   print *, '  b(1) after scaling = 1/b(1) =', b(1)
+   print *, '  b(N_levels) after scaling = 1/b(N_levels) =', b(N_levels)
+   print *, ''
+   
+   ! Print all final a, b, c coefficients
+   print *, '=== FORTRAN: FINAL A, B, C COEFFICIENTS (after scaling) ==='
+   print *, 'k,    a(k),       b(k),       c(k)'
+   do k = 0, N_levels+1
+      print '(I2,3ES13.5)', k, a(k), b(k), c(k)
+   enddo
+   print *, ''
+   
+   print *, '=== FORTRAN: h3_p and K_w arrays ==='
+   print *, 'k,    h3_p(k),    K_w(k)'
+   do k = 1, N_levels
+      print '(I2,2ES13.5)', k, h3_p(k), K_w(k-1)
+   enddo
+   print *, 'K_w(N_levels) =', K_w(N_levels)
+   print *, 'mu_s =', mu_s
+   print *, ''
 
 ! This is the term that links the lid to the surface
 

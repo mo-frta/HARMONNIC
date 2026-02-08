@@ -1,11 +1,22 @@
 SHELL := /usr/bin/bash
 
+# Force serial compilation to respect module dependencies
+.NOTPARALLEL:
+
+# Paths (override via environment or make variables)
+ML_DIR := Decima
+
+NF_DIR ?= /home/users/thomas.allen/Fortran/NETCDF/NetCDFF
+NF_LIB := $(NF_DIR)/lib
+NF_INC := $(NF_DIR)/include
+NFLIBS := -L$(NF_LIB) -lnetcdff
+
 # Compiler and flags
 FC := ifort
 OPTS := -xhost -no-wrap -fp-model=precise
-FFLAGS := -r8 $(OPTS) -traceback
-FFLAGS_DECIMA := -r8 $(OPTS) -traceback -cpp
- 
+FFLAGS := -r8 $(OPTS) -traceback -module Model -IModel -I$(ML_DIR)
+FFLAGS_DECIMA := -r8 $(OPTS) -traceback -cpp -module $(ML_DIR) -I$(ML_DIR)
+
 # Optional rpath gate:
 # Set USE_RPATH=1 to embed the NetCDF-Fortran lib directory into the binaries' runtime search path.
 # By default (USE_RPATH=0), no rpath is embedded and runtime lookup relies on your environment (modules/LD_LIBRARY_PATH).
@@ -16,13 +27,6 @@ ifeq ($(USE_RPATH),1)
 else
 	LDFLAGS :=
 endif
-# Paths (override via environment or make variables)
-ML_DIR ?= Decima
-
-NF_DIR ?= /home/users/thomas.allen/Fortran/NETCDF/NetCDFF
-NF_LIB := $(NF_DIR)/lib
-NF_INC := $(NF_DIR)/include
-NFLIBS := -L$(NF_LIB) -lnetcdff
 
 # Outputs and dirs
 RUNDIR := RunDir
@@ -66,17 +70,19 @@ CONFIG_MODULES := Model/module_control.F90 Model/module_array_def.F90 Model/modu
 CONFIG_MODULE_OBJS := Model/module_control.o Model/module_array_def.o Model/module_solver_config.o
 
 # Core modules needed for linking (definitions only, not executable code)
+# Ordered to respect dependencies: base modules first, then modules that depend on them
 CORE_MODULE_OBJS := Model/phys_consts.o Model/nondim.o Model/params.o Model/timestep_cntrl.o \
-                    Model/grid.o Model/fields.o Model/diagnostics.o Model/nc_files.o Model/tracer.o \
-                    Model/solver_mods.o Model/damping.o Model/ref_params.o Model/grid_functions.o \
-                    Model/wrap.o Model/held_suarz.o Model/nn_module.o Model/timer.o Model/nn_training.o \
-                    Model/nn_forcing.o Model/polar_cap.o Model/linear_solvers.o Model/sl_advection.o \
-                    Model/idl_baro.o Model/idl_sbr.o Model/solver.o Model/sources.o Model/vert_matrix.o \
-                    Model/update_fields.o Model/press_grad.o Model/matrix.o Model/laplacian.o \
-                    Model/solver_rhs.o Model/interpolation.o Model/global_sums.o Model/convect.o \
-                    Model/dpnts.o Model/divergence.o Model/calc_etadot_p.o Model/set_geopot.o \
-                    Model/ref_prof.o Model/model_step.o Model/initialise.o Model/idealised.o \
-                    Model/forcing.o Model/check_stability.o
+                    Model/wrap.o Model/grid_functions.o Model/grid.o Model/ref_params.o \
+                    Model/damping.o Model/solver_mods.o Model/fields.o Model/tracer.o \
+                    Model/held_suarz.o Model/nc_files.o Model/diagnostics.o Model/nn_module.o \
+                    Model/timer.o Model/nn_training.o Model/nn_forcing.o Model/polar_cap.o \
+                    Model/linear_solvers.o Model/sl_advection.o Model/idl_baro.o Model/idl_sbr.o \
+                    Model/solver.o Model/sources.o Model/vert_matrix.o Model/update_fields.o \
+                    Model/press_grad.o Model/matrix.o Model/laplacian.o Model/solver_rhs.o \
+                    Model/interpolation.o Model/global_sums.o Model/convect.o Model/dpnts.o \
+                    Model/divergence.o Model/calc_etadot_p.o Model/set_geopot.o Model/ref_prof.o \
+                    Model/model_step.o Model/initialise.o Model/idealised.o Model/forcing.o \
+                    Model/check_stability.o
 
 # Supporting modules needed for compilation
 SUPPORT_MODULES := Model/phys_consts.F90 Model/nondim.F90 Model/params.F90 Model/timestep_cntrl.F90 \
@@ -96,17 +102,17 @@ SUPPORT_MODULE_OBJS := $(SUPPORT_MODULES:.F90=.o)
 ALL_MODULE_OBJS := $(CONFIG_MODULE_OBJS) $(SUPPORT_MODULE_OBJS)
 
 $(MODEL_EXE): $(MODEL_SRC) $(HEADERS) $(ALL_MODULE_OBJS) $(DECIMA_OBJS) | $(RUNDIR)
-	$(FC) $(FFLAGS) $(LDFLAGS) -o $(MODEL_EXE) $(ALL_MODULE_OBJS) $(DECIMA_OBJS) $(MODEL_SRC) -I$(NF_INC) $(NFLIBS) -I$(ML_DIR)
+	$(FC) $(FFLAGS) $(LDFLAGS) -o $(MODEL_EXE) $(ALL_MODULE_OBJS) $(DECIMA_OBJS) $(MODEL_SRC) -I$(NF_INC) $(NFLIBS) -I$(ML_DIR) -IModel
 	@cp nn_control.nml $(RUNDIR) 2>/dev/null || true
 	@cp run.pbs $(RUNDIR) 2>/dev/null || true
 
 create_data: prep $(CREATE_DATA_EXE)
 
 $(CREATE_DATA_EXE): $(CREATE_DATA_SRC) $(HEADERS) $(CONFIG_MODULE_OBJS) $(CORE_MODULE_OBJS) $(DECIMA_OBJS) | $(RUNDIR)
-	$(FC) $(FFLAGS) $(LDFLAGS) -o $(CREATE_DATA_EXE) $(CONFIG_MODULE_OBJS) $(CORE_MODULE_OBJS) $(DECIMA_OBJS) $(CREATE_DATA_SRC) -I$(NF_INC) $(NFLIBS) -I$(ML_DIR)
+	$(FC) $(FFLAGS) $(LDFLAGS) -o $(CREATE_DATA_EXE) $(CONFIG_MODULE_OBJS) $(CORE_MODULE_OBJS) $(DECIMA_OBJS) $(CREATE_DATA_SRC) -I$(NF_INC) $(NFLIBS) -I$(ML_DIR) -IModel
 # Pattern rule for Fortran modules
 Model/%.o: Model/%.F90
-	$(FC) $(FFLAGS) -c $< -o $@ -I$(NF_INC)
+	$(FC) $(FFLAGS) -c $< -o $@ -I$(NF_INC) -IModel
 
 # Module dependencies - compile config modules first
 Model/phys_consts.o: Model/module_control.o
@@ -123,8 +129,10 @@ Model/fields.o: Model/params.o Model/module_array_def.o
 Model/held_suarz.o: Model/params.o Model/phys_consts.o Model/grid.o Model/fields.o
 Model/nc_files.o: Model/params.o Model/module_array_def.o Model/fields.o Model/grid.o
 Model/diagnostics.o: Model/params.o Model/phys_consts.o Model/fields.o Model/grid.o Model/nondim.o
-Model/nn_module.o: Model/params.o
+Model/nn_module.o: Model/params.o Model/module_control.o Model/grid.o Model/fields.o $(DECIMA_OBJS)
 Model/timer.o: Model/params.o
+Model/nn_forcing.o: Model/nn_module.o Model/grid.o Model/fields.o
+Model/nn_training.o: Model/nn_module.o
 
 # Special rule for Decima sources (retain preprocessor)
 Decima/%.o: Decima/%.f90
@@ -151,6 +159,7 @@ clean:
 	rm -f $(RUNDIR)/core* \
 		$(RUNDIR)/*.out \
 		$(RUNDIR)/*.mod $(RUNDIR)/*.o $(RUNDIR)/*.exe
+	rm -f Model/*.o Model/*.mod $(ML_DIR)/*.o $(ML_DIR)/*.mod
 	rm -f control.h
 
 distclean: clean

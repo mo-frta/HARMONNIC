@@ -15,10 +15,41 @@ module idealised
 
    real,    parameter :: rotation_angle  = 45.0 *0.
 
-   integer, parameter :: physics_opt = 0  ! no_physics (from module_control)
-   integer, parameter :: initial_opt = 2  ! baroclinic_wave (from module_control)
+   ! Configuration parameters - now read from module_control.F90
+   ! DO NOT HARDCODE THESE VALUES - they are set by model_setup configuration
+   integer :: physics_opt  ! Initialized in set_model_config()
+   integer :: initial_opt  ! Initialized in set_model_config()
 
 end module idealised
+
+subroutine set_model_config()
+   ! Initialize configuration parameters from module_control
+   ! This must be called during model initialization before any other routines
+   use idealised, only: physics_opt, initial_opt
+   implicit none
+   integer :: mc_physics, mc_initial
+   
+   ! Get values from module_control via wrapper
+   call get_module_control_params(mc_physics, mc_initial)
+   
+   physics_opt = mc_physics
+   initial_opt = mc_initial
+   
+   print *, '=== Model Configuration Initialized ==='
+   print *, 'physics_opt =', physics_opt
+   print *, 'initial_opt =', initial_opt
+   print *, '======================================='
+end subroutine set_model_config
+
+subroutine get_module_control_params(phys_opt, init_opt)
+   ! Wrapper to access module_control parameters
+   use module_control
+   implicit none
+   integer, intent(out) :: phys_opt, init_opt
+   
+   phys_opt = PHYSICS_OPT
+   init_opt = INITIAL_COND
+end subroutine get_module_control_params
 
 
 module time_constants
@@ -51,9 +82,9 @@ module params
    real,    parameter :: T_star            = 288.0
    real,    parameter :: sigma_top         = 0.001
 
-   integer, parameter :: N_lambda          = 180       ! (from module_control)
-   integer, parameter :: N_phi             = 90        ! (from module_control)
-   integer, parameter :: N_levels          = 40        ! (from module_control)
+   integer, parameter :: N_lambda          = 36        ! (from module_control)
+   integer, parameter :: N_phi             = 18        ! (from module_control)
+   integer, parameter :: N_levels          = 10        ! (from module_control)
    integer, parameter :: halo              = 2
 
    integer, parameter :: i_start           = 1 - halo
@@ -61,9 +92,9 @@ module params
    integer, parameter :: i_end             = N_lambda + halo
    integer, parameter :: j_end             = N_phi    + halo
 
-   integer, parameter :: steps_per_period  = 2        ! (from module_control)
-   real,    parameter :: dt                = real(time_period/steps_per_period)
-   integer, parameter :: number_timesteps  = 10*run_period/int(dt)   ! RUN_LENGTH = 10 (from module_control)
+   integer, parameter :: steps_per_period  = 3        ! (from module_control)
+   real,    parameter :: dt                = 1800. !real(time_period/steps_per_period)
+   integer, parameter :: number_timesteps  = 6 !10*run_period/int(dt)   ! RUN_LENGTH = 10 (from module_control)
 
    integer, parameter :: num_tracers       = 3        ! (from module_control)
 

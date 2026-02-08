@@ -19,6 +19,24 @@ do k = 1, N_levels
          P_x(i,j,k) = rdx*( P(i+1,j,k) - P(i-1,j,k) )
          P_y(i,j,k) = rdy*( (P(i,j+1,k) - P(i,j,k))*cos_phi_v(j)               &
                           + (P(i,j,k) - P(i,j-1,k))*cos_phi_v(j-1) )
+         ! FORENSIC DEBUG
+         if (i==1 .and. j==1 .and. k==1) then
+            print*,"=== gradP DIAGNOSTICS at (1,1,1) ==="
+            print*,"  P(1,0,1) =",P(1,0,1)
+            print*,"  P(1,1,1) =",P(1,1,1)
+            print*,"  P(1,2,1) =",P(1,2,1)
+            print*,"  cos_phi_v(0) =",cos_phi_v(0)
+            print*,"  cos_phi_v(1) =",cos_phi_v(1)
+            print*,"  Forward diff = P(1,2,1) - P(1,1,1) =",P(1,2,1) - P(1,1,1)
+            print*,"  Backward diff = P(1,1,1) - P(1,0,1) =",P(1,1,1) - P(1,0,1)
+            print*,"  Forward term = (P(1,2,1)-P(1,1,1))*cos_phi_v(1) =",&
+                   (P(1,2,1) - P(1,1,1))*cos_phi_v(1)
+            print*,"  Backward term = (P(1,1,1)-P(1,0,1))*cos_phi_v(0) =",&
+                   (P(1,1,1) - P(1,0,1))*cos_phi_v(0)
+            print*,"  rdy =",rdy
+            print*,"  P_y(1,1,1) =",P_y(1,1,1)
+            print*,"======================================="
+         endif
          enddo
       enddo
    enddo
